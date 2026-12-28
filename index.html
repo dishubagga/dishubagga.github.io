@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dishu Bagga portfolio</title>
 <meta name="claude:search" content="Personal portfolio website of Dishu Bagga, a full-stack software engineer in Berlin. A 3D animated character walks through a career timeline as you scroll and waves hello; a button starts a guided walk through every stop. Below are projects, a conference talk, skills, certifications, education and contact links. Sunset colours with navy; also a CV, resume or personal site.">
-<meta name="description" content="Dishu Bagga, full-stack software engineer in Berlin, building reliable software and AI agents. Walk through my career and projects in 3D.">
+<meta name="description" content="Dishu Bagga, full-stack software engineer in Berlin. Problem solver, engineer, AI builder. Walk through my career and projects in 3D.">
 <meta property="og:title" content="Dishu Bagga, software engineer in Berlin">
 <meta property="og:description" content="Walk through my career and projects in 3D.">
 <meta property="og:type" content="website">
@@ -106,7 +106,7 @@ footer{background:var(--navy);color:#fff}footer .in{display:flex;align-items:cen
 footer .row{margin-top:26px}footer .btn{border-color:#fff;color:#fff}footer .fill{background:#fff;color:#1b2745}footer p{margin-top:14px;color:#c5cce0}
 @media(max-width:900px){.feat,.two,#talk .in{grid-template-columns:minmax(0,1fr)}#talk .btn{justify-self:start}}
 @media(max-width:680px){
-#top{align-items:flex-start;padding-top:22px}#top>div{width:100%}#top p{font-size:17px;margin:12px 0 16px}h1{font-size:38px}
+#top{align-items:flex-start;padding-top:22px}#top>div{width:100%}#top p{font-size:17px;margin:12px 0 16px}h1{font-size:min(38px,9.2vw)}
 .step:not(#top){align-items:flex-end;padding-bottom:16px}.card{width:100%;padding:18px 20px}.card h2{font-size:26px}.card ul{font-size:15px;gap:5px;margin-top:10px}
 .nums{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.85fr);gap:14px}.nums b{font-size:23px}
 #line{transition:opacity .25s,visibility .25s}#line.start{opacity:0;visibility:hidden}
@@ -125,12 +125,12 @@ footer .row{margin-top:26px}footer .btn{border-color:#fff;color:#fff}footer .fil
 <div id="line" hidden><nav aria-label="Career timeline"><a href="#top" style="--i:0"><span><b>Today</b> <i>Start</i></span></a><a href="#career" style="--i:1"><span><b>Deutsche Bank</b> <i>2023 – now</i></span></a><a href="#ordinny" style="--i:2"><span><b>Ordinny</b> <i>2026 – now</i></span></a><a href="#storm" style="--i:3"><span><b>Storm Reply</b> <i>2022 – 2023</i></span></a><a href="#daino" style="--i:4"><span><b>Daino</b> <i>2021 – 2022</i></span></a><a href="#umyno" style="--i:5"><span><b>Umyno</b> <i>2021 – 2022</i></span></a><a href="#etas" style="--i:6"><span><b>ETAS (Bosch)</b> <i>2020 – 2021</i></span></a><img src="dishu.jpg?v=9c3167b0" width="44" height="44" alt=""></nav></div>
 <div id="steps">
 <section class="step" id="top"><div>
-<h1>Hi, I’m Dishu. I build reliable software and AI agents.</h1>
-<p>I’m a problem solver and full-stack engineer at Deutsche Bank in Berlin. After hours, I use AI to turn ideas into real products.</p>
+<h1>Hi, I’m Dishu. Problem solver, engineer, AI builder.</h1>
+<p>I build reliable software at Deutsche Bank in Berlin as a full-stack engineer. After hours, I use AI to turn ideas into real products.</p>
 <div class="row"><a class="btn fill" id="walk-me" href="#career">Walk with me</a><a class="btn" href="#projects">See projects</a></div>
 </div></section>
 <section class="step" id="career"><div class="card"><p class="when">Current job, since July 2023</p><h2>Deutsche Bank</h2><p class="role">Software engineer, Berlin</p><ul><li>Build THKS, where insolvency administrators, fiduciaries and legal entities open accounts digitally.</li><li>Java, Spring Boot and Angular microservices for regulated account opening and authentication.</li><li>Replaced manual onboarding steps with secure digital workflows.</li><li>Design AI automations and MCP integrations. AI Engineering Advocate and AI Guild speaker.</li></ul></div></section>
-<section class="step" id="ordinny"><div class="card"><p class="when">Side project, since August 2026</p><h2>Ordinny</h2><p class="role"><a href="https://ordinny.com">ordinny.com</a>, Berlin</p><ul><li>Helps restaurants sell directly to their guests, with 0% commission.</li><li>Over €10,000 in sales so far. Restaurants keep their own customer list and can use their own domain.</li><li>It began as a fun fix for a small problem. Now it pays for my coffee and the new gadgets I like to experiment with.</li></ul><p style="margin-top:14px"><a href="#projects"><b>See what it does</b></a></p></div></section>
+<section class="step" id="ordinny"><div class="card"><p class="when">Side project, since August 2026</p><h2>Ordinny</h2><p class="role"><a href="https://ordinny.com">ordinny.com</a>, Berlin</p><ul><li>Helps restaurants sell directly to their guests, with 0% commission.</li><li>Over €10,000 in sales so far. Restaurants keep their own customer list and can use their own domain.</li><li>It began as a fun fix for a small problem. Now it pays for my coffee and the new small gadgets I like to experiment with.</li></ul><p style="margin-top:14px"><a href="#projects"><b>See what it does</b></a></p></div></section>
 <section class="step" id="storm"><div class="card"><p class="when">May 2022 – May 2023</p><h2>Storm Reply</h2><p class="role">Software developer, Frankfurt</p><ul><li>Moved a contact centre to Amazon Connect, with custom control panels in React.</li><li>Selected for the Amazon Connect ambassador group.</li><li>Wrote Terraform templates and ran AWS Well-Architected Reviews for clients.</li></ul></div></section>
 <section class="step" id="daino"><div class="card"><p class="when">October 2021 – March 2022</p><h2>Daino</h2><p class="role">Co-founder, student startup of three, Chemnitz</p><ul><li>Research data management for a university department. Awarded the top grade, 1.0.</li><li>Collected 32,000 publication data points, then cleaned and structured them.</li><li>Grouped publications by research area with NLP.</li></ul></div></section>
 <section class="step" id="umyno"><div class="card"><p class="when">April 2021 – May 2022</p><h2>Umyno Solutions</h2><p class="role">Software developer, Frankfurt</p><ul><li>Built management systems from scratch with Angular, Angular Material and Python Flask.</li><li>Set up GitHub Actions to lint, test and deploy automatically.</li></ul></div></section>
