@@ -22,9 +22,18 @@ h1{font-size:clamp(40px,6vw,52px)}h2{font-size:clamp(32px,4.4vw,46px)}h3{font-si
 a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 header{position:sticky;top:0;z-index:5;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:max(5vw,16px);background:var(--sky)}
-header a{text-decoration:none;font-weight:500;line-height:44px;font-size:15px}header>a{font-weight:800;font-size:18px;white-space:nowrap;display:flex;align-items:center;gap:10px}header img{border-radius:50%;flex:none}@media(max-width:420px){header img{display:none}}
+header a{text-decoration:none;font-weight:500;line-height:44px;font-size:15px}header>a{font-weight:800;font-size:18px;white-space:nowrap;display:flex;align-items:center;gap:10px}header img{border-radius:50%;flex:none}
 header nav{display:flex;gap:clamp(12px,2.4vw,28px)}
 #walk{position:relative}
+.nav-m,#burger{display:none}
+@media(max-width:680px){
+#burger:not([hidden]){display:grid;gap:5px;align-content:center;justify-items:center;width:48px;height:48px;margin-right:-12px;border:0;background:none;color:var(--ink);cursor:pointer}
+#burger i{width:26px;height:3px;border-radius:2px;background:currentColor;transition:transform .25s,opacity .2s}
+#burger[aria-expanded=true] i:nth-child(1){transform:translateY(8px) rotate(45deg)}#burger[aria-expanded=true] i:nth-child(2){opacity:0}#burger[aria-expanded=true] i:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+#burger:not([hidden])+nav{position:absolute;top:56px;left:0;right:0;flex-direction:column;gap:0;padding:6px 20px 18px;background:var(--panel);box-shadow:0 18px 30px #16213d40;max-height:calc(100svh - 56px);overflow:auto;visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity .2s,transform .2s,visibility .2s}
+#burger[aria-expanded=true]+nav{visibility:visible;opacity:1;transform:none}
+#burger:not([hidden])+nav a{display:block;font-size:20px;font-weight:700;line-height:52px;border-bottom:1px solid var(--line)}#burger:not([hidden])+nav a:last-child{border:0}
+#burger[hidden]+nav .nav-x,#burger[hidden]+nav .nav-m{display:none}}
 #stage{position:sticky;top:56px;height:calc(100svh - 56px);background:linear-gradient(var(--sky),var(--hor) 52%);overflow:hidden}
 #stage canvas{display:block;width:100%;height:100%;cursor:pointer}
 #line{position:sticky;top:56px;height:calc(100svh - 56px);margin-top:calc(56px - 100svh);pointer-events:none;--p:0}
@@ -104,12 +113,12 @@ footer .row{margin-top:26px}footer .btn{border-color:#fff;color:#fff}footer .fil
 #line::before{content:"";position:absolute;inset:8px 16px auto;height:78px;border-radius:18px;background:var(--panel)}
 #line nav{left:46px;right:46px;top:32px;bottom:auto}#line img{width:36px;height:36px;top:-16px;margin-left:-18px}
 #line span{display:none;top:40px;left:22px;transform:translateX(calc(var(--i)/-6*100%))}#line .now span{display:flex;gap:7px}
-.more{grid-template-columns:minmax(0,1fr)}dl div{grid-template-columns:minmax(0,1fr)}.nav-x{display:none}}
+.more{grid-template-columns:minmax(0,1fr)}dl div{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px) and (max-height:770px){h1{font-size:29px}#top{padding-top:10px}#top p{font-size:15px;line-height:1.4;margin:8px 0 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .fun{margin:44px 0 18px}
 </style></head><body>
-<header><a href="#top"><img src="dishu.jpg?v=9c3167b0" width="40" height="40" alt="">Dishu Bagga</a><nav aria-label="Main"><a href="#career">Career</a><a href="#projects">Projects</a><a class="nav-x" href="#cv">CV</a><a class="nav-x" href="#skills">Skills</a><a href="#contact">Contact</a></nav></header>
+<header><a href="#top"><img src="dishu.jpg?v=9c3167b0" width="40" height="40" alt="">Dishu Bagga</a><button id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" hidden><i></i><i></i><i></i></button><nav id="menu" aria-label="Main"><a href="#career">Career</a><a href="#projects">Projects</a><a class="nav-x" href="#cv">CV</a><a class="nav-x" href="#skills">Skills</a><a class="nav-m" href="#study">Education</a><a class="nav-m" href="#certs">Certifications</a><a href="#contact">Contact</a></nav></header>
 <main>
 <div id="walk">
 <div id="stage" role="img" aria-label="3D character of Dishu in an open taupe jacket, walking past a landmark for each job"></div>
@@ -178,6 +187,15 @@ footer .row{margin-top:26px}footer .btn{border-color:#fff;color:#fff}footer .fil
 <script src="face.js?v=9c3167b0"></script>
 <script src="scene.js?v=9c3167b0"></script>
 <script>
+{
+  const burger = document.getElementById('burger'), menu = document.getElementById('menu');
+  const open = v => burger.setAttribute('aria-expanded', v);
+  burger.hidden = false;
+  burger.addEventListener('click', () => open(burger.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', e => { if (e.target.closest('a')) open(false); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('header')) open(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { open(false); burger.focus(); } });
+}
 {
   const chips = document.querySelector('.chips'), buttons = [...chips.children], jobs = [...document.querySelectorAll('.job')], found = document.querySelector('.found');
   chips.hidden = false;
