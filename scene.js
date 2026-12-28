@@ -251,6 +251,18 @@ const goal = () => {
   return (i + smooth(.15, .85, (y - mids[i]) / (mids[i + 1] - mids[i]))) * GAP;
 };
 
+/* Timeline: the marker sits wherever the character is */
+const line = document.getElementById('line'), stops = [...line.querySelectorAll('a')]; let here = -1;
+const track = () => {
+  const p = x / GAP, i = Math.max(0, Math.min(stops.length - 1, Math.round(p)));
+  line.style.setProperty('--p', p / (stops.length - 1)); line.style.setProperty('--r', Math.sin(ph) * 9 * Math.min(1, Math.abs(speed) / 2.2) + 'deg');
+  line.classList.toggle('start', p < .5);
+  stops.forEach((a, n) => a.classList.toggle('past', n <= p + .02));
+  if (i !== here) { here = i; stops.forEach((a, n) => { a.classList.toggle('now', n === i); if (n === i) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); }); }
+};
+stops.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); stopTour(); scrollTo({ top: i ? stopAt(i) : 0, behavior: still ? 'instant' : 'smooth' }); }));
+line.hidden = false;
+
 /* Animation */
 let x = 0, ph = 0, yaw = 0, act = '', at = 0, t = 1, last = 0, on = true, raf = 0, idle = 0, view = 0, px = 0, py = 0, first = true;
 const J = {}, WAVE = 2.4;
@@ -282,7 +294,7 @@ const frame = now => {
   if (act && (at += dt) > WAVE) { act = ''; idle = 0; }
   if (!act && idle > 9 && !still) wave();
   const face = moving ? Math.sign(speed) * 1.35 : small ? 0 : -.3; yaw += (face - yaw) * (still ? 1 : 1 - Math.exp(-dt * 8));
-  me.position.x = x; me.rotation.y = yaw; pose(dt);
+  me.position.x = x; me.rotation.y = yaw; pose(dt); track();
   const wide = smooth(.15, .85, x / GAP); view = wide; campus.visible = !small; const D = small ? 10.8 + wide * 1.2 : 7 + wide * 3.6;
   const ty = small ? (2.3 - wide * 2.35) + (stage.clientHeight < 640 ? .3 * (1 - wide) : 0) : 1.35 + wide * .35;
   cam.position.set(x + (small ? .5 : .2) * wide, ty + .75 + wide * .5, D); cam.lookAt(x + .5 * wide, ty, 0);

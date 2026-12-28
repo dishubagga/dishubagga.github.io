@@ -23,10 +23,18 @@ a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 header{position:sticky;top:0;z-index:5;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:max(5vw,16px);background:var(--sky)}
 header a{text-decoration:none;font-weight:500;line-height:44px;font-size:15px}header>a{font-weight:800;font-size:18px;white-space:nowrap;display:flex;align-items:center;gap:10px}header img{border-radius:50%;flex:none}@media(max-width:420px){header img{display:none}}
-nav{display:flex;gap:clamp(12px,2.4vw,28px)}
+header nav{display:flex;gap:clamp(12px,2.4vw,28px)}
 #walk{position:relative}
 #stage{position:sticky;top:56px;height:calc(100svh - 56px);background:linear-gradient(var(--sky),var(--hor) 52%);overflow:hidden}
 #stage canvas{display:block;width:100%;height:100%;cursor:pointer}
+#line{position:sticky;top:56px;height:calc(100svh - 56px);margin-top:calc(56px - 100svh);pointer-events:none;--p:0}
+#line nav{position:absolute;left:max(9vw,70px);right:max(9vw,70px);bottom:78px;height:4px;border-radius:2px;background:linear-gradient(var(--red),var(--red)) 0/calc(var(--p)*100%) 100% no-repeat,var(--rail);--rail:light-dark(#16213d40,#ffffff40)}
+#line a{position:absolute;left:calc(var(--i)/6*100%);top:-20px;width:44px;height:44px;margin-left:-22px;pointer-events:auto;text-decoration:none}
+#line a::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+#line a.past::before{background:var(--red);border-color:var(--red)}
+#line span{position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:15px;line-height:1.25}
+#line b,#line i{display:block;font-style:normal}#line b{font-weight:500}#line .now b{font-weight:800}
+#line img{position:absolute;left:calc(var(--p)*100%);top:-20px;margin-left:-22px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 4px 12px #16213d55;transform:rotate(var(--r,0deg))}
 #steps{position:relative;margin-top:calc(56px - 100svh);pointer-events:none}
 .step{min-height:125svh;display:flex;align-items:center;padding-inline:max(5vw,16px)}
 .step>*{pointer-events:auto}
@@ -69,6 +77,10 @@ footer{background:var(--navy);color:#fff}footer .row{margin-top:26px}footer .btn
 @media(max-width:680px){
 #top{align-items:flex-start;padding-top:22px}#top>div{width:100%}#top p{font-size:17px;margin:12px 0 16px}h1{font-size:38px}
 .step:not(#top){align-items:flex-end;padding-bottom:16px}.card{width:100%;padding:18px 20px}.card h2{font-size:26px}.card ul{font-size:15px;gap:5px;margin-top:10px}
+#line{transition:opacity .25s,visibility .25s}#line.start{opacity:0;visibility:hidden}
+#line::before{content:"";position:absolute;inset:8px 16px auto;height:78px;border-radius:18px;background:var(--panel)}
+#line nav{left:46px;right:46px;top:32px;bottom:auto}#line img{width:36px;height:36px;top:-16px;margin-left:-18px}
+#line span{display:none;top:40px;left:22px;transform:translateX(calc(var(--i)/-6*100%))}#line .now span{display:flex;gap:7px}
 .more{grid-template-columns:minmax(0,1fr)}dl div{grid-template-columns:minmax(0,1fr)}.nav-x{display:none}}
 @media(max-width:680px) and (max-height:770px){h1{font-size:29px}#top{padding-top:10px}#top p{font-size:15px;line-height:1.4;margin:8px 0 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -78,6 +90,7 @@ footer{background:var(--navy);color:#fff}footer .row{margin-top:26px}footer .btn
 <main>
 <div id="walk">
 <div id="stage" role="img" aria-label="3D character of Dishu in an open taupe jacket, walking past a landmark for each job"></div>
+<div id="line" hidden><nav aria-label="Career timeline"><a href="#top" style="--i:0"><span><b>Today</b> <i>Start</i></span></a><a href="#career" style="--i:1"><span><b>Deutsche Bank</b> <i>2023 – now</i></span></a><a href="#ordinny" style="--i:2"><span><b>Ordinny</b> <i>2026 – now</i></span></a><a href="#storm" style="--i:3"><span><b>Storm Reply</b> <i>2022 – 2023</i></span></a><a href="#daino" style="--i:4"><span><b>Daino</b> <i>2021 – 2022</i></span></a><a href="#umyno" style="--i:5"><span><b>Umyno</b> <i>2021 – 2022</i></span></a><a href="#etas" style="--i:6"><span><b>ETAS (Bosch)</b> <i>2020 – 2021</i></span></a><img src="icon.png" width="44" height="44" alt=""></nav></div>
 <div id="steps">
 <section class="step" id="top"><div>
 <h1>Hi, I’m Dishu. I build software people rely on.</h1>
@@ -85,11 +98,11 @@ footer{background:var(--navy);color:#fff}footer .row{margin-top:26px}footer .btn
 <div class="row"><a class="btn fill" id="walk-me" href="#career">Walk with me</a><a class="btn" href="#projects">See projects</a></div>
 </div></section>
 <section class="step" id="career"><div class="card"><p class="when">Current job, since July 2023</p><h2>Deutsche Bank</h2><p class="role">Software engineer, Berlin</p><ul><li>Build THKS, where insolvency administrators, fiduciaries and legal entities open accounts digitally.</li><li>Java, Spring Boot and Angular microservices for regulated account opening and authentication.</li><li>Replaced manual onboarding steps with secure digital workflows.</li><li>Design AI automations and MCP integrations. AI Engineering Advocate and AI Guild speaker.</li></ul></div></section>
-<section class="step"><div class="card"><p class="when">Side project, since August 2026</p><h2>Ordinny</h2><p class="role"><a href="https://ordinny.com">ordinny.com</a>, Berlin</p><ul><li>An ordering platform for family and friends who run restaurants.</li><li>I own all of it: features, development, deployment and support.</li></ul><p style="margin-top:14px"><a href="#projects"><b>See what it does</b></a></p></div></section>
-<section class="step"><div class="card"><p class="when">May 2022 – May 2023</p><h2>Storm Reply</h2><p class="role">Software developer, Frankfurt</p><ul><li>Moved a contact centre to Amazon Connect, with custom control panels in React.</li><li>Selected for the Amazon Connect ambassador group.</li><li>Wrote Terraform templates and ran AWS Well-Architected Reviews for clients.</li></ul></div></section>
-<section class="step"><div class="card"><p class="when">October 2021 – March 2022</p><h2>Daino</h2><p class="role">Co-founder, student startup of three, Chemnitz</p><ul><li>Research data management for a university department. Awarded the top grade, 1.0.</li><li>Collected 32,000 publication data points, then cleaned and structured them.</li><li>Grouped publications by research area with NLP.</li></ul></div></section>
-<section class="step"><div class="card"><p class="when">April 2021 – May 2022</p><h2>Umyno Solutions</h2><p class="role">Software developer, Frankfurt</p><ul><li>Built management systems from scratch with Angular, Angular Material and Python Flask.</li><li>Set up GitHub Actions to lint, test and deploy automatically.</li></ul></div></section>
-<section class="step"><div class="card"><p class="when">October 2020 – March 2021</p><h2>ETAS (Bosch)</h2><p class="role">Software developer intern, Stuttgart</p><ul><li>Built a dashboard and REST APIs for sensor data, test-driven with at least 80% code coverage.</li><li>Cut latency by streaming the data over WebSockets.</li></ul></div></section>
+<section class="step" id="ordinny"><div class="card"><p class="when">Side project, since August 2026</p><h2>Ordinny</h2><p class="role"><a href="https://ordinny.com">ordinny.com</a>, Berlin</p><ul><li>An ordering platform for family and friends who run restaurants.</li><li>I own all of it: features, development, deployment and support.</li></ul><p style="margin-top:14px"><a href="#projects"><b>See what it does</b></a></p></div></section>
+<section class="step" id="storm"><div class="card"><p class="when">May 2022 – May 2023</p><h2>Storm Reply</h2><p class="role">Software developer, Frankfurt</p><ul><li>Moved a contact centre to Amazon Connect, with custom control panels in React.</li><li>Selected for the Amazon Connect ambassador group.</li><li>Wrote Terraform templates and ran AWS Well-Architected Reviews for clients.</li></ul></div></section>
+<section class="step" id="daino"><div class="card"><p class="when">October 2021 – March 2022</p><h2>Daino</h2><p class="role">Co-founder, student startup of three, Chemnitz</p><ul><li>Research data management for a university department. Awarded the top grade, 1.0.</li><li>Collected 32,000 publication data points, then cleaned and structured them.</li><li>Grouped publications by research area with NLP.</li></ul></div></section>
+<section class="step" id="umyno"><div class="card"><p class="when">April 2021 – May 2022</p><h2>Umyno Solutions</h2><p class="role">Software developer, Frankfurt</p><ul><li>Built management systems from scratch with Angular, Angular Material and Python Flask.</li><li>Set up GitHub Actions to lint, test and deploy automatically.</li></ul></div></section>
+<section class="step" id="etas"><div class="card"><p class="when">October 2020 – March 2021</p><h2>ETAS (Bosch)</h2><p class="role">Software developer intern, Stuttgart</p><ul><li>Built a dashboard and REST APIs for sensor data, test-driven with at least 80% code coverage.</li><li>Cut latency by streaming the data over WebSockets.</li></ul></div></section>
 </div></div>
 
 <section class="band" id="projects"><div class="in">
