@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 5 1020 1020" role="img" aria-label="Illustrated portrait of Dishu">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcebcb"/><stop offset="1" stop-color="#86b08a"/></linearGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="#d99a76"/><stop offset=".45" stop-color="#eebb98"/><stop offset="1" stop-color="#f6cdae"/></linearGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2629"/><stop offset="1" stop-color="#110e11"/></linearGradient>
+<linearGradient id="beard" x1="0" y1="600" x2="0" y2="800" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a1416" stop-opacity=".25"/><stop offset=".45" stop-color="#1a1416" stop-opacity=".85"/><stop offset="1" stop-color="#171214"/></linearGradient>
+<linearGradient id="tee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a35"/><stop offset="1" stop-color="#15151d"/></linearGradient>
+<filter id="b8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter><filter id="b20" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter><filter id="b3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+<path id="face" d="M262 380C262 300 330 240 500 240S738 300 738 390L736 660C734 740 716 800 680 848C630 905 570 936 500 936S368 905 320 848C284 800 264 740 262 660Z"/>
+<clipPath id="fc"><use href="#face"/></clipPath>
+</defs>
+<rect x="-70" y="-20" width="1140" height="1140" fill="url(#bg)"/>
+<!-- neck, tee -->
+<path d="M308 780H682V960C690 1010 640 1080 500 1080S300 1010 308 960Z" fill="#d79873"/>
+<path d="M308 840C380 960 610 965 682 840V925C610 1010 380 1010 308 925Z" fill="#a9684a" opacity=".55" filter="url(#b8)"/>
+<path d="M-70 1120V1090C20 990 150 930 306 880C330 1000 420 1052 498 1052S664 1000 686 880C840 930 980 990 1070 1090V1120Z" fill="url(#tee)"/>
+<path d="M306 880C330 1000 420 1052 498 1052S664 1000 686 880L712 890C692 1030 600 1090 498 1090S300 1030 280 890Z" fill="#383845"/>
+<!-- ears -->
+<path d="M268 555C232 545 230 590 238 630C244 672 254 700 274 700Z" fill="#cf8d6a"/><path d="M732 545C772 535 774 590 768 640C764 680 754 706 730 704Z" fill="#efb894"/><path d="M744 575C758 585 758 630 746 665" fill="none" stroke="#c98662" stroke-width="7" stroke-linecap="round"/>
+<use href="#face" fill="url(#skin)"/>
+<g clip-path="url(#fc)">
+<path d="M262 300H330C296 420 300 600 330 760L262 800Z" fill="#b87453" opacity=".45" filter="url(#b20)"/>
+<path d="M250 230H750V320C640 250 380 250 270 350Z" fill="#9c5d42" opacity=".5" filter="url(#b20)"/>
+<ellipse cx="350" cy="625" rx="62" ry="42" fill="#e8795f" opacity=".32" filter="url(#b20)"/><ellipse cx="652" cy="625" rx="62" ry="42" fill="#ee8368" opacity=".34" filter="url(#b20)"/>
+<!-- beard -->
+<path d="M250 560C274 600 284 660 300 706C320 758 352 786 396 800C430 812 446 780 500 780S570 812 604 800C648 786 680 758 700 706C716 660 726 600 750 560V960H250Z" fill="url(#beard)" filter="url(#b3)"/>
+<path d="M446 768C470 756 530 756 554 768C548 800 530 812 500 812S452 800 446 768Z" fill="#1a1416" filter="url(#b3)"/>
+</g>
+<!-- smile lines -->
+<path d="M404 610C376 630 362 650 354 676M588 610C616 630 630 650 638 676" fill="none" stroke="#b06a4b" stroke-width="8" stroke-linecap="round" opacity=".5"/>
+<!-- mouth -->
+<path d="M398 702C440 694 470 684 498 692C526 684 560 694 604 702C582 742 546 760 500 760S418 742 398 702Z" fill="#c96a64"/>
+<path d="M414 705C460 708 540 708 588 705C568 729 540 736 500 736S434 729 414 705Z" fill="#5a2226"/>
+<path d="M422 706C460 709 540 709 580 706C566 723 540 728 500 728S438 723 422 706Z" fill="#fff8f1"/>
+<!-- moustache -->
+<path d="M500 662C478 638 448 640 420 652C384 658 358 670 358 696C358 712 364 724 374 732C380 716 392 706 410 703C444 698 470 682 500 686C530 682 556 698 594 704C606 706 618 716 624 732C634 724 640 712 640 696C640 670 616 658 580 652C552 640 522 638 500 662Z" fill="#1a1416"/>
+<!-- nose -->
+<path d="M476 500C472 550 462 580 448 598" fill="none" stroke="#bd7a58" stroke-width="9" stroke-linecap="round" opacity=".45"/>
+<ellipse cx="506" cy="585" rx="24" ry="30" fill="#ffe0c8" opacity=".55" filter="url(#b8)"/>
+<path d="M432 604C424 626 436 640 456 634C474 644 484 648 498 648S524 644 542 634C562 640 574 626 566 604" fill="none" stroke="#a8644a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- eyes -->
+<g id="eye"><path d="M346 528C368 502 416 500 442 528C418 537 372 538 346 528Z" fill="#fffaf5"/><circle cx="399" cy="520" r="17" fill="#3a221b"/><circle cx="399" cy="520" r="9" fill="#120b0a"/><circle cx="406" cy="511" r="6" fill="#fff"/><path d="M338 531C362 497 418 495 448 530" fill="none" stroke="#1c1314" stroke-width="11" stroke-linecap="round"/><path d="M356 545C382 555 412 554 434 543" fill="none" stroke="#b06f52" stroke-width="6" stroke-linecap="round" opacity=".7"/></g>
+<use href="#eye" transform="matrix(-1 0 0 1 996 0)"/><circle cx="590" cy="511" r="7" fill="#3a221b"/><circle cx="604" cy="511" r="6" fill="#fff"/>
+<!-- brows -->
+<path d="M306 490C326 452 366 434 412 435C440 436 458 446 462 462C462 474 452 480 438 478C392 468 346 474 306 490Z" fill="#1a1416"/><path d="M690 490C672 452 632 434 586 435C558 436 536 446 532 462C532 474 542 480 556 478C604 468 650 474 690 490Z" fill="#1a1416"/>
+<!-- hair -->
+<path d="M262 600C240 560 226 500 226 440C206 400 206 340 222 296C214 296 212 292 218 288C236 270 244 252 252 240C246 240 246 234 252 230C276 214 292 200 304 180C318 164 334 156 348 152C340 150 340 142 350 136C366 118 390 110 416 112C446 96 500 94 540 108C566 114 590 130 612 146C612 116 590 86 552 66C572 62 590 70 598 60C650 100 690 140 706 196C722 210 742 200 758 178C762 214 748 238 730 250C752 252 770 262 784 284C776 288 772 292 772 296C788 340 786 390 774 430C780 490 770 550 738 600C730 520 730 440 704 372C694 330 672 290 634 262C600 270 560 252 520 254C450 254 390 262 344 288C300 330 280 400 270 460C264 510 266 560 262 600Z" fill="url(#hair)"/>
+<g fill="none" stroke="#5b4f54" stroke-width="7" stroke-linecap="round" opacity=".75"><path d="M330 236C350 190 390 156 440 146"/><path d="M400 226C424 184 466 158 520 160"/><path d="M476 222C508 184 552 176 594 196"/><path d="M560 226C600 212 626 214 652 236"/><path d="M632 112C660 142 672 178 668 214"/><path d="M262 300C270 270 284 250 302 234"/><path d="M716 270C738 290 748 320 748 350"/></g>
+</svg>
