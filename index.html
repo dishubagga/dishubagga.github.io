@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dishu Bagga portfolio</title>
+<meta name="claude:search" content="Personal portfolio website of Dishu Bagga, a full-stack software engineer in Berlin. A 3D animated character walks through a career timeline as you scroll and waves hello; a button starts a guided walk through every stop. Below are projects, a conference talk, skills, certifications, education and contact links. Sunset colours with navy; also a CV, resume or personal site.">
+<meta name="description" content="Dishu Bagga, full-stack software engineer in Berlin. Walk through my career and projects in 3D.">
+<meta property="og:title" content="Dishu Bagga, software engineer in Berlin">
+<meta property="og:description" content="Walk through my career and projects in 3D.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dishubagga.github.io/">
+<meta property="og:image" content="https://dishubagga.github.io/icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#ff9f78,#251a45);--hor:light-dark(#ffe1cc,#6b3f73);--ink:light-dark(#16213d,#fff1e8);--panel:light-dark(#fff,#1a1433);--soft:light-dark(#4a5470,#cdbfd6);--line:light-dark(#16213d2b,#ffffff2e);--red:light-dark(#d2331d,#ff8a70);--navy:light-dark(#1b2745,#140f29)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--hor);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3{line-height:1.08;text-wrap:balance;font-weight:800}
+h1{font-size:clamp(40px,6vw,52px)}h2{font-size:clamp(32px,4.4vw,46px)}h3{font-size:22px}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+header{position:sticky;top:0;z-index:5;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:max(5vw,16px);background:var(--sky)}
+header a{text-decoration:none;font-weight:500;line-height:44px;font-size:15px}header>a{font-weight:800;font-size:18px;white-space:nowrap;display:flex;align-items:center;gap:10px}header img{border-radius:50%;flex:none}@media(max-width:420px){header img{display:none}}
+nav{display:flex;gap:clamp(12px,2.4vw,28px)}
+#walk{position:relative}
+#stage{position:sticky;top:56px;height:calc(100svh - 56px);background:linear-gradient(var(--sky),var(--hor) 52%);overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;cursor:pointer}
+#steps{position:relative;margin-top:calc(56px - 100svh);pointer-events:none}
+.step{min-height:125svh;display:flex;align-items:center;padding-inline:max(5vw,16px)}
+.step>*{pointer-events:auto}
+#top{min-height:calc(100svh - 56px)}
+#top>div{width:min(500px,48%)}
+#top p{margin:18px 0 24px;font-size:19px;max-width:40ch;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:700 16px/1 Figtree,system-ui,sans-serif;min-height:46px;padding:0 20px;border-radius:23px;border:2px solid var(--ink);background:none;color:var(--ink);display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.fill{background:var(--ink);color:light-dark(#fff,#1a1433)}
+.card{width:min(470px,46%);background:var(--panel);border-radius:20px;padding:26px 28px;box-shadow:0 18px 40px #16213d33}
+.card .when{color:var(--red);font-weight:700}
+.card h2{font-size:32px;margin:4px 0 2px}.card .role{color:var(--soft);font-weight:500}
+.card ul{padding-left:18px;margin-top:14px;display:grid;gap:8px;font-size:16px;line-height:1.45}
+.band{position:relative;padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+#projects{background:var(--navy);color:#fff;--soft:#c5cce0;--line:#ffffff30;--red:#ff9a80}
+.lead{color:var(--soft);max-width:62ch;margin-top:14px}
+.feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:center;margin:48px 0 64px}
+.feat h3{font-size:36px}.feat p{margin-top:14px;color:var(--soft)}
+.nums{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin:26px 0}
+.nums b{display:block;font-size:clamp(26px,3vw,36px);line-height:1.1;color:var(--red)}.nums span{font-size:15px;color:var(--soft)}
+.shots{position:relative;perspective:1400px;padding:0 8% 10% 0}
+.shots img{display:block;max-width:100%;height:auto;border-radius:14px;box-shadow:0 30px 60px #0008;transition:transform .5s}
+.shots img:first-child{transform:rotateY(-16deg) rotateX(5deg)}
+.shots img+img{position:absolute;right:0;bottom:0;width:27%;border:5px solid #0c1226;border-radius:22px;transform:rotateY(-16deg) translateZ(70px)}
+.shots:hover img:first-child{transform:rotateY(-5deg)}.shots:hover img+img{transform:rotateY(-5deg) translateZ(90px)}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));column-gap:28px}
+.more div{border-top:1px solid var(--line);padding:14px 0}.more span{display:block;color:var(--soft);font-size:16px}
+#talk{background:light-dark(#d2331d,#a3271a);color:#fff}
+#talk .in{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px 64px;align-items:end}
+#talk p{margin-top:16px;max-width:58ch}#talk .btn{border-color:#fff;background:#fff;color:#a3230f;justify-self:end}
+#skills{background:var(--panel)}
+dl{margin:36px 0 0}dl div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 32px;padding:16px 0;border-top:1px solid var(--line)}dt{font-weight:800;font-size:19px}dd{margin:0;color:var(--soft)}
+#study{background:var(--hor)}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:48px 72px}
+.two h2{font-size:32px;margin-bottom:22px}.two article+article{margin-top:28px}.two article p{margin-top:8px}
+.cert{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line)}.cert span{white-space:nowrap;color:var(--soft)}
+footer{background:var(--navy);color:#fff}footer .row{margin-top:26px}footer .btn{border-color:#fff;color:#fff}footer .fill{background:#fff;color:#1b2745}footer p{margin-top:14px;color:#c5cce0}
+@media(max-width:900px){.feat,.two,#talk .in{grid-template-columns:minmax(0,1fr)}#talk .btn{justify-self:start}}
+@media(max-width:680px){
+#top{align-items:flex-start;padding-top:22px}#top>div{width:100%}#top p{font-size:17px;margin:12px 0 16px}h1{font-size:38px}
+.step:not(#top){align-items:flex-end;padding-bottom:16px}.card{width:100%;padding:18px 20px}.card h2{font-size:26px}.card ul{font-size:15px;gap:5px;margin-top:10px}
+.more{grid-template-columns:minmax(0,1fr)}dl div{grid-template-columns:minmax(0,1fr)}.nav-x{display:none}}
+@media(max-width:680px) and (max-height:770px){h1{font-size:29px}#top{padding-top:10px}#top p{font-size:15px;line-height:1.4;margin:8px 0 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.fun{margin:44px 0 18px}
+</style></head><body>
+<header><a href="#top"><img src="icon.png" width="40" height="40" alt="">Dishu Bagga</a><nav aria-label="Main"><a href="#career">Career</a><a href="#projects">Projects</a><a class="nav-x" href="#skills">Skills</a><a href="#contact">Contact</a></nav></header>
+<main>
+<div id="walk">
+<div id="stage" role="img" aria-label="3D character of Dishu in an open taupe jacket, walking past a landmark for each job"></div>
+<div id="steps">
+<section class="step" id="top"><div>
+<h1>Hi, I’m Dishu. I build software people rely on.</h1>
+<p>I currently work at Deutsche Bank in Berlin as a full-stack engineer. On the side I build ordinny.com, an ordering platform for restaurants, and I explore and create some fun projects.</p>
+<div class="row"><a class="btn fill" id="walk-me" href="#career">Walk with me</a><a class="btn" href="#projects">See projects</a></div>
+</div></section>
+<section class="step" id="career"><div class="card"><p class="when">Current job, since July 2023</p><h2>Deutsche Bank</h2><p class="role">Software engineer, Berlin</p><ul><li>Build THKS, where insolvency administrators, fiduciaries and legal entities open accounts digitally.</li><li>Java, Spring Boot and Angular microservices for regulated account opening and authentication.</li><li>Replaced manual onboarding steps with secure digital workflows.</li><li>Design AI automations and MCP integrations. AI Engineering Advocate and AI Guild speaker.</li></ul></div></section>
+<section class="step"><div class="card"><p class="when">Side project, since August 2026</p><h2>Ordinny</h2><p class="role"><a href="https://ordinny.com">ordinny.com</a>, Berlin</p><ul><li>An ordering platform for family and friends who run restaurants.</li><li>I own all of it: features, development, deployment and support.</li></ul><p style="margin-top:14px"><a href="#projects"><b>See what it does</b></a></p></div></section>
+<section class="step"><div class="card"><p class="when">May 2022 – May 2023</p><h2>Storm Reply</h2><p class="role">Software developer, Frankfurt</p><ul><li>Moved a contact centre to Amazon Connect, with custom control panels in React.</li><li>Selected for the Amazon Connect ambassador group.</li><li>Wrote Terraform templates and ran AWS Well-Architected Reviews for clients.</li></ul></div></section>
+<section class="step"><div class="card"><p class="when">October 2021 – March 2022</p><h2>Daino</h2><p class="role">Co-founder, student startup of three, Chemnitz</p><ul><li>Research data management for a university department. Awarded the top grade, 1.0.</li><li>Collected 32,000 publication data points, then cleaned and structured them.</li><li>Grouped publications by research area with NLP.</li></ul></div></section>
+<section class="step"><div class="card"><p class="when">April 2021 – May 2022</p><h2>Umyno Solutions</h2><p class="role">Software developer, Frankfurt</p><ul><li>Built management systems from scratch with Angular, Angular Material and Python Flask.</li><li>Set up GitHub Actions to lint, test and deploy automatically.</li></ul></div></section>
+<section class="step"><div class="card"><p class="when">October 2020 – March 2021</p><h2>ETAS (Bosch)</h2><p class="role">Software developer intern, Stuttgart</p><ul><li>Built a dashboard and REST APIs for sensor data, test-driven with at least 80% code coverage.</li><li>Cut latency by streaming the data over WebSockets.</li></ul></div></section>
+</div></div>
+
+<section class="band" id="projects"><div class="in">
+<h2>Things I’ve built</h2>
+<p class="lead">From a platform restaurants use to take orders, to small tools that fixed something annoying. The code is in private repositories; I’m happy to walk you through any of it.</p>
+<div class="feat"><div><h3>Ordinny</h3>
+<p>Restaurants get their own ordering website for pickup, delivery and table orders. They pay a flat monthly fee instead of commission, so they keep more of each sale and own their customer data.</p>
+<div class="nums"><div><b>€10,000+</b><span>in sales for restaurants</span></div><div><b>11</b><span>storefront languages</span></div><div><b>0%</b><span>commission per order</span></div></div>
+<p>Orders flow through Pub/Sub with a transactional outbox and dead letter queues, so failed messages can be recovered. It also prints receipts, takes Stripe payments and runs on web, mobile and desktop.</p>
+<p>React, TypeScript, Spring Boot, Cloud Run, Firebase, Terraform, Cloudflare</p>
+<p><a class="btn" style="border-color:#fff;color:#fff" href="https://ordinny.com">Visit ordinny.com</a></p></div>
+<div class="shots"><img src="ordinny-desktop.jpg" width="1440" height="900" alt="Ordinny demo restaurant website on desktop"><img src="ordinny-phone.jpg" width="780" height="1688" alt="Ordinny demo menu on a phone"></div></div>
+<div class="fun"><h3>On the side I explore and create some fun projects</h3></div>
+<div class="more">
+<div><b>AI persona pipeline</b><span>Images, video, voice and captions for one fictional character. Python, ComfyUI, Claude.</span></div>
+<div><b>Kleinanzeigen Analyzer</b><span>Chrome extension that ranks marketplace listings by views and price.</span></div>
+<div><b>Apartment finder</b><span>Search and apply for Berlin flats from one app. React, Capacitor.</span></div>
+</div></div></section>
+
+<section class="band" id="talk"><div class="in"><div><h2>Technical debt when vibe coding</h2><p>My talk at the WeAreDevelopers World Congress 2026 Europe, on the virtual stage. AI lets you ship instantly, but who fixes the bugs it leaves behind? I make the case for intentional engineering and architectures you can maintain.</p></div><a class="btn" href="https://www.wearedevelopers.com/videos/1942/technical-debt-when-vibe-coding">Watch the recording</a></div></section>
+
+<section class="band" id="skills"><div class="in"><h2>What I work with</h2><dl>
+<div><dt>Languages</dt><dd>Java, TypeScript, JavaScript, Python</dd></div>
+<div><dt>Frameworks</dt><dd>Spring Boot, Angular, React, Node.js, Flask, FastAPI, Bootstrap</dd></div>
+<div><dt>AI</dt><dd>OpenAI, Anthropic and Google LLM APIs, AI agents, Model Context Protocol, RAG, vector databases, embeddings, LangChain, prompt engineering, document processing, NLP, Vertex AI</dd></div>
+<div><dt>Google Cloud</dt><dd>Cloud Run, GKE, Pub/Sub, Cloud Functions, BigQuery, Compute Engine, Cloud Storage, Load Balancing, API Gateway, IAM, Cloud Monitoring, Vector Search</dd></div>
+<div><dt>AWS</dt><dd>Lambda, EC2, S3, API Gateway, CloudFront, CloudFormation, SAM, CloudWatch, Amazon Connect</dd></div>
+<div><dt>DevOps and testing</dt><dd>Terraform, GitHub Actions, CI/CD, Jasmine, Karma, Jest, Selenium</dd></div>
+</dl></div></section>
+
+<section class="band" id="study"><div class="in two"><div><h2>Education</h2>
+<article><h3>Master’s in Web Engineering</h3><p>Technische Universität Chemnitz, grade 2.0 (1.0 is best)</p><p>For my 2023 thesis I ran a timed study with German, Hindi and Urdu speaking programmers. They answered significantly more code questions correctly when identifiers were in a language they knew.</p></article>
+<article><h3>Bachelor’s in Computer Science Engineering</h3><p>Chitkara University, grade 1.7 (German scale)</p></article></div>
+<div><h2>Certifications</h2>
+<div class="cert"><b>Google Cloud Engineer</b><span>Feb 2025</span></div><div class="cert"><b>Terraform Associate</b><span>Aug 2022</span></div><div class="cert"><b>AWS Solutions Architect Associate</b><span>Jul 2022</span></div><div class="cert"><b>AWS Cloud Practitioner</b><span>Jun 2022</span></div></div></div></section>
+</main>
+<footer class="band" id="contact"><div class="in"><h2>Let’s talk</h2><p>Berlin, Germany. Write to me at dishubagga9111@gmail.com.</p><div class="row"><a class="btn fill" href="mailto:dishubagga9111@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/dishu-bagga-632236163/">LinkedIn</a><a class="btn" href="https://github.com/dishubagga">GitHub</a></div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="scene.js"></script>
+</body></html>
