@@ -57,7 +57,7 @@ for (const s of [-1, 1]) {
   const l = add(new T.ExtrudeGeometry(f, { depth: .02, bevelSize: .012, bevelThickness: .01, bevelSegments: 3 }), CORD, 0, .71, .215, chest); l.rotation.x = -.62;
 }
 
-const head = group(0, .85, 0, chest); head.scale.setScalar(.8); cyl(.15, .175, .28, SKIN, 0, -.12, -.01, head);
+const head = group(0, .85, 0, chest); head.scale.setScalar(.88); cyl(.145, .142, .28, SKIN, 0, -.12, -.01, head);
 /* Head: shaped to the photo's proportions and wrapped in face.js, a texture baked from it. Rows are photo pixels (y down), columns the angle round the head, 0 = face. */
 const skull = group(0, .37, .02, head), PX = 1 / 980, TOP = 88, BOTTOM = 948, MID = 587;
 const mix = (a, b, k) => a + (b - a) * k, bell = (v, w) => Math.exp(-(v * v) / (w * w));
@@ -67,6 +67,7 @@ const curve = pts => y => {
   const slope = n => n <= 0 || n >= pts.length - 1 ? (at(Math.min(n + 1, pts.length - 1))[1] - at(Math.max(n - 1, 0))[1]) / (at(Math.min(n + 1, pts.length - 1))[0] - at(Math.max(n - 1, 0))[0]) : (at(n + 1)[1] - at(n - 1)[1]) / (at(n + 1)[0] - at(n - 1)[0]);
   const k2 = k * k, k3 = k2 * k; return Math.max(0, (2 * k3 - 3 * k2 + 1) * a + (k3 - 2 * k2 + k) * h * slope(i) + (3 * k2 - 2 * k3) * b + (k3 - k2) * h * slope(i + 1));
 };
+let inner;
 const halfWidth = curve([[88, 0], [96, 70], [115, 125], [150, 172], [200, 208], [300, 268], [400, 274], [500, 264], [560, 246], [620, 236], [700, 229], [750, 218], [800, 198], [850, 162], [900, 106], [930, 60], [948, 0]]);
 const front = curve([[88, 0], [96, 85], [115, 150], [150, 208], [200, 246], [260, 266], [350, 278], [450, 284], [522, 270], [600, 274], [712, 284], [790, 276], [850, 276], [900, 246], [930, 180], [948, 40]]);
 const back = curve([[88, 0], [96, 90], [115, 160], [150, 222], [200, 266], [300, 312], [400, 322], [500, 306], [600, 262], [700, 190], [800, 130], [900, 80], [948, 40]]);
@@ -84,35 +85,20 @@ const surface = (a, y) => {
     if (j < ROWS && i < COLS) { const p = j * (COLS + 1) + i, q = p + COLS + 1; idx.push(p, q, p + 1, q, q + 1, p + 1); }
   }
   const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-  const face = new T.TextureLoader().load(window.FACE, () => kick()); face.colorSpace = T.SRGBColorSpace; face.anisotropy = 8;
-  add(geo, new T.MeshStandardMaterial({ map: face, emissiveMap: face, emissive: 0xffffff, emissiveIntensity: .45, color: 0xb0b0b0, roughness: .75 }), 0, 0, 0, skull);
+  const face = new T.TextureLoader().load(window.HEAD, () => kick()); face.colorSpace = T.SRGBColorSpace; face.anisotropy = 8;
+  inner = add(geo, new T.MeshStandardMaterial({ map: face, emissiveMap: face, emissive: 0xffffff, emissiveIntensity: .45, color: 0xb0b0b0, roughness: .75 }), 0, 0, 0, skull);
 }
-for (const s of [-1, 1]) {
-  const ear = ball(.075, SKIN, s * .243, -.035, -.02, skull); ear.scale.set(.34, 1.12, .62); ear.rotation.y = s * .35;
-  const fold = add(new T.TorusGeometry(.04, .009, 8, 24), 0xc08f79, s * .262, -.025, .004, skull); fold.rotation.y = s * .95; fold.scale.set(.6, 1.05, 1);
-}
-/* Hair volume: clumped strands over the baked hair, swept up and across like the photo */
+/* The photo itself, cut out along its real outline and curved over the front of the head */
 {
-  let grain = 11; const rnd = () => (grain = grain * 16807 % 2147483647) / 2147483647, near = k => (rnd() - .5) * k;
-  const geo = new T.ConeGeometry(1, 1, 3, 5, true), q = geo.attributes.position; geo.translate(0, .5, 0);
-  for (let i = 0; i < q.count; i++) { const y = q.getY(i), w = y > .99 ? 0 : (1 - y ** 3) / Math.max(.02, 1 - y); q.setXYZ(i, q.getX(i) * w, y - .3 * y * y, q.getZ(i) * w * .006 + .62 * y * y); }
-  geo.computeVertexNormals();
-  const N = 6500, hair = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ roughness: .55, side: T.DoubleSide }), N); hair.frustumCulled = false; skull.add(hair);
-  const v = () => new T.Vector3(), nrm = v(), at = v(), e1 = v(), e2 = v(), comb = v(), side = v(), d = v(), bend = v(), M = new T.Matrix4(), c = new T.Color();
-  const root = (a, y) => { at.set(...surface(a, y)); e1.set(...surface(a + .02, y)).sub(at); e2.set(...surface(a, y + 2)).sub(at); nrm.crossVectors(e2, e1).normalize(); };
-  const spot = () => [(rnd() * 2 - 1) * Math.PI, 90 + rnd() ** 1.5 * 150], low = a => 240 + 60 * (1 - Math.cos(a)) / 2;
-  const clumps = Array.from({ length: 260 }, () => {
-    const [a, y] = spot(); root(a, y); const fr = Math.max(0, Math.cos(a)), len = mix(.06, .085, fr) * (.8 + rnd() * .45) * mix(1, .6, Math.min(1, (y - 90) / 150));
-    comb.set(.8 + near(.35), .3, -.25 + near(.35)).addScaledVector(nrm, -comb.dot(nrm)).normalize();
-    return { at: at.clone(), rise: nrm.clone().multiplyScalar(mix(.12, .3, fr)).addScaledVector(comb, 1).normalize().multiplyScalar(len), tip: at.clone().addScaledVector(nrm, len * .16).addScaledVector(comb, len * .95) };
-  });
-  for (let i = 0; i < N; i++) {
-    const [a, y] = spot(); root(a, y); if (y > low(a)) { i--; continue; }
-    let best = clumps[0], far = 9; for (const k of clumps) { const g = k.at.distanceToSquared(at); if (g < far) { far = g; best = k; } }
-    const l = .65 + rnd() * .45; at.addScaledVector(nrm, -.006); d.copy(best.rise).multiplyScalar(l);
-    bend.copy(best.tip).sub(at).setLength(best.rise.length()).multiplyScalar(l).addScaledVector(d, -.7).divideScalar(.62);
-    side.crossVectors(d, bend).setLength(.0028); M.makeBasis(side, d, bend).setPosition(at); hair.setMatrixAt(i, M); hair.setColorAt(i, c.setHSL(.9, .08, .003 + rnd() * .009));
+  const W = 620, H = 920, X0 = 190, Y0 = 40, geo = new T.PlaneGeometry(W * PX, H * PX, 90, 130), q = geo.attributes.position;
+  for (let i = 0; i < q.count; i++) {
+    const x = q.getX(i) / PX + X0 + W / 2 - 500, y = Y0 + H / 2 - q.getY(i) / PX, w = halfWidth(Math.min(870, Math.max(230, y))) * 1.04, a = Math.asin(Math.max(-1, Math.min(1, x / w)));
+    q.setXYZ(i, x * PX, (MID - y) * PX, surface(a * .97, Math.min(880, Math.max(230, y)))[2] - bell(y - 40, 130) * .1 + .014);
   }
+  geo.computeVertexNormals();
+  const cut = new T.TextureLoader().load(window.FACE, () => kick()); cut.colorSpace = T.SRGBColorSpace; cut.anisotropy = 8;
+  add(geo, new T.MeshStandardMaterial({ map: cut, emissiveMap: cut, emissive: 0xffffff, emissiveIntensity: .72, color: 0x707070, roughness: .9, transparent: true, alphaTest: .04 }), 0, 0, 0, skull).castShadow = false;
+  inner.scale.set(.94, .96, .96); inner.position.z = -.012;
 }
 
 const arm = s => {
@@ -224,22 +210,22 @@ let x = 0, ph = 0, yaw = 0, act = '', at = 0, t = 1, last = 0, on = true, raf = 
 const J = {}, WAVE = 2.4;
 const wave = () => { act = still ? '' : 'wave'; at = 0; kick(); };
 const pose = dt => {
-  const q = { hL: 0, hR: 0, kL: 0, kR: 0, sL: 0, sR: 0, zL: .17, zR: -.17, eL: -.22, eR: -.22, wR: 0, wL: 0, y: 0, tilt: 0, sway: 0, hy: px * .5, hx: py * .22 };
+  const q = { hL: 0, hR: 0, kL: 0, kR: 0, sL: 0, sR: 0, zL: .17, zR: -.17, eL: -.22, eR: -.22, wR: 0, wL: 0, y: 0, tilt: 0, sway: 0, nod: 0, roll: 0, hy: px * .5, hx: py * .22 };
   const v = Math.min(1, Math.abs(q.v = speed) / 2.2);
   if (v > .04) {
     const s = Math.sin(ph), c = Math.cos(ph);
-    Object.assign(q, { hL: -s * .62 * v, hR: s * .62 * v, kL: Math.max(0, c) * .95 * v, kR: Math.max(0, -c) * .95 * v, sL: s * .6 * v, sR: -s * .6 * v, eL: -.22 - .5 * v, eR: -.22 - .5 * v, y: (Math.abs(c) - .6) * .05 * v, tilt: .07 * v, hy: 0, hx: 0 });
+    Object.assign(q, { hL: -s * .62 * v, hR: s * .62 * v, kL: Math.max(0, c) * .95 * v, kR: Math.max(0, -c) * .95 * v, sL: s * .6 * v, sR: -s * .6 * v, eL: -.22 - .5 * v, eR: -.22 - .5 * v, y: (Math.abs(c) - .6) * .05 * v, tilt: .07 * v, nod: Math.cos(ph * 2) * .05 * v, roll: s * .05 * v, hy: 0, hx: 0 });
   } else {
-    q.y = Math.sin(t * 2) * .006;
+    q.y = Math.sin(t * 2) * .006; if (!still) { q.nod = Math.sin(t * 1.3) * .025; q.roll = Math.sin(t * .8) * .045; }
     Object.assign(q, { sL: 0.191, zL: 0.464, eL: -0.99, wL: -0.999, sR: 0.191, zR: -0.464, eR: -0.99, wR: 0.999 });
-    if (act === 'wave') { q.sR = 0; q.zR = -2.35; q.eR = 0; q.wR = -.25 + Math.sin(at * 11) * .42; q.sway = .05; }
+    if (act === 'wave') { q.sR = 0; q.zR = -2.35; q.eR = 0; q.wR = -.25 + Math.sin(at * 11) * .42; q.sway = .05; q.roll = .1 + Math.sin(at * 5.5) * .05; q.nod = Math.max(0, Math.sin(at * 5.5)) * .08; q.y = Math.abs(Math.sin(at * 5.5)) * .025; }
   }
   const k = first || still ? 1 : 1 - Math.exp(-dt * 16); for (const n in q) J[n] = (J[n] ?? q[n]) + (q[n] - (J[n] ?? q[n])) * k;
   hL.rotation.x = J.hL; hR.rotation.x = J.hR; kL.rotation.x = J.kL; kR.rotation.x = J.kR;
   sL.rotation.set(J.sL, 0, J.zL); sR.rotation.set(J.sR, 0, J.zR); eL.rotation.set(J.eL, 0, J.wL); eR.rotation.set(J.eR, 0, J.wR);
-  hips.position.y = HIP + J.y; chest.rotation.set(J.tilt, 0, J.sway); head.rotation.set(J.hx, J.hy, -J.sway * .6);
+  hips.position.y = HIP + J.y; chest.rotation.set(J.tilt, 0, J.sway); head.rotation.set(J.hx * .6, gaze - yaw, -J.sway * .6); skull.rotation.set(J.nod, 0, J.roll);
 };
-let speed = 0;
+let speed = 0, gaze = 0;
 const frame = now => {
   raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (!still) t += dt;
   const g = goal(), old = x; x = first || still ? g : x + Math.max(-14 * dt, Math.min(14 * dt, (g - x) * (1 - Math.exp(-dt * 5))));
@@ -249,6 +235,8 @@ const frame = now => {
   if (act && (at += dt) > WAVE) { act = ''; idle = 0; }
   if (!act && idle > 9 && !still) wave();
   const face = moving ? Math.sign(speed) * 1.35 : small ? 0 : -.3; yaw += (face - yaw) * (still ? 1 : 1 - Math.exp(-dt * 8));
+  /* The face stays towards the visitor, so the photo is never seen edge-on */
+  gaze += ((moving ? Math.sign(speed) * .24 : Math.max(-.24, Math.min(.24, px * .3))) - gaze) * (still ? 1 : 1 - Math.exp(-dt * 6));
   me.position.x = x; me.rotation.y = yaw; pose(dt); track();
   const wide = smooth(.15, .85, x / GAP); view = wide; campus.visible = !small; const D = small ? 10.8 + wide * 1.2 : 7 + wide * 3.6;
   const ty = small ? (2.3 - wide * 2.35) + (stage.clientHeight < 640 ? .3 * (1 - wide) : 0) : 1.35 + wide * .35;
