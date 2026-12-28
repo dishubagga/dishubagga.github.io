@@ -28,7 +28,7 @@ const cap = (r, l, c, x, y, z, p) => add(new T.CapsuleGeometry(r, l, 8, 20), c, 
 const group = (x, y, z, p = scene) => { const g = new T.Group(); g.position.set(x, y, z); p.add(g); return g; };
 
 /* Character: faces +z, feet at y 0 */
-const SKIN = 0xf2ccae, HAIR = 0x14100f, JEAN = 0x1e2027, WHITE = 0xffffff, HIP = 1.07;
+const SKIN = 0xd8ae9c, JEAN = 0x1e2027, WHITE = 0xffffff, HIP = 1.07;
 const cloth = (draw, u, v, o) => {
   const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d'));
   const x = new T.CanvasTexture(c); x.wrapS = x.wrapT = T.RepeatWrapping; x.repeat.set(u, v); x.anisotropy = 8;
@@ -58,105 +58,61 @@ for (const s of [-1, 1]) {
 }
 
 const head = group(0, .85, 0, chest); head.scale.setScalar(.8); cyl(.15, .175, .28, SKIN, 0, -.12, -.01, head);
-/* Sculpted head: a dense sphere, displaced and painted per vertex. u is the unit direction, +z is the face. */
-const R = .33, skull = group(0, .37, .02, head);
-const step = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
-const bell = (v, w) => Math.exp(-(v * v) / (w * w));
-const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
-const mix = (a, b, k) => a + (b - a) * k;
-const sculpt = u => {
-  const { x, y, z } = u, m = Math.abs(x), front = step(.1, .5, z), n = hash(Math.round(x * 90), Math.round(y * 90), Math.round(z * 90)) - .5, ang = Math.atan2(m, z) + n * .09;
-  const line = mix(mix(.61 - m * .05 + Math.sin(x * 17) * .012, .1, step(.76, 1.08, ang)), -.42, step(1.5, 1.9, ang));
-  const hair = step(line - .04, line + .07, y + n * .1);
-  const jaw = mix(mix(-.8, -.56, step(.2, .72, ang)), .16, step(.7, 1.22, ang));
-  const beard = (1 - step(jaw - .1, jaw + .12, y + n * .14)) * (1 - step(1.5, 1.75, ang));
-  const lipY = -.605 + x * x * 1.25;
-  const tache = bell(y + .487 + m * .08 + Math.max(0, m - .22) * .5, .03) * (1 - step(.24, .31, m)) * (.6 + .4 * step(0, .05, m)) * front;
-  const link = bell(m - .29 - (y + .55) * -.12, .04) * (1 - step(-.6, -.5, y)) * step(-.95, -.8, y) * .8 * front;
-  const soul = bell(x, .05) * bell(y + .735, .04) * .85 * front;
-  const browY = .25 + .035 * Math.sin(Math.min(1, Math.max(0, (m - .1) / .46)) * 2.3);
-  const brow = step(.09, .15, m) * (1 - step(.48, .58, m)) * bell(y - browY, mix(.044, .022, step(.28, .54, m))) * front;
-  const fuzz = Math.min(1, Math.max(beard, tache, link, soul) * (1 + n * .3));
-  const mouth = 1 - step(.17, .25, m), lip = Math.max(bell(y - lipY - .03, .026), bell(y - lipY + .038, .034)) * mouth * front;
-  let r = 1;
-  r += front * (.075 * bell(x, .062) * step(-.36, .02, y) * (1 - step(.02, .24, y)) + .12 * bell(x, .075) * bell(y + .3, .09) + .055 * bell(m - .088, .042) * bell(y + .345, .045));
-  r += front * (.022 * bell(y - .24, .07) * bell(m - .28, .25) - .065 * bell(m - .33, .16) * bell(y - .05, .1));
-  r += front * (.026 * bell(x, .2) * bell(y - lipY - .03, .032) + .034 * bell(x, .17) * bell(y - lipY + .042, .04) - .018 * bell(x, .2) * bell(y - lipY, .014) - .025 * bell(x, .16) * bell(y + .71, .045) - .01 * bell(x, .02) * bell(y + .47, .05));
-  r += front * (.032 * bell(m - .55, .15) * bell(y + .1, .11) - .035 * bell(m - .5, .16) * bell(y + .42, .17) + .085 * bell(x, .2) * bell(y + .88, .13));
-  r += fuzz * .01 + brow * .006;
-  const top = step(.46, .8, y), strand = Math.sin((x - z * .45) * 47 + Math.sin(z * 9 + x * 4) * 2.2);
-  r += hair * (.02 + top * (.055 + .05 * step(-.4, .5, z) + .02 * x));
-  const wide = (1 - .06 * (1 - step(-.4, .2, y))) * (1 + .06 * bell(y - .6, .3) + .08 * bell(y + .62, .16));
-  return { beard, link, ang, tache, soul, brow, top, hair, strand, lip, n, p: [x * r * wide * .9 * R, y * r * 1.11 * R, z * r * .97 * R],
-    fuzz: Math.max(fuzz * .92, Math.min(1, brow * .95)), seam: bell(y - lipY, .013) * (1 - step(.18, .25, m)) * front, nostril: bell(m - .058, .026) * bell(y + .392, .02) * front,
-    blush: (bell(m - .5, .2) * bell(y + .2, .17) + bell(x, .09) * bell(y + .3, .1)) * front, under: bell(m - .33, .17) * bell(y - .05, .1) * front };
+/* Head: shaped to the photo's proportions and wrapped in face.js, a texture baked from it. Rows are photo pixels (y down), columns the angle round the head, 0 = face. */
+const skull = group(0, .37, .02, head), PX = 1 / 980, TOP = 88, BOTTOM = 948, MID = 587;
+const mix = (a, b, k) => a + (b - a) * k, bell = (v, w) => Math.exp(-(v * v) / (w * w));
+const curve = pts => y => {
+  let i = 0; while (i < pts.length - 2 && y > pts[i + 1][0]) i++;
+  const at = n => pts[Math.min(pts.length - 1, Math.max(0, n))], [y0, a] = at(i), [y1, b] = at(i + 1), h = y1 - y0, k = Math.min(1, Math.max(0, (y - y0) / h));
+  const slope = n => n <= 0 || n >= pts.length - 1 ? (at(Math.min(n + 1, pts.length - 1))[1] - at(Math.max(n - 1, 0))[1]) / (at(Math.min(n + 1, pts.length - 1))[0] - at(Math.max(n - 1, 0))[0]) : (at(n + 1)[1] - at(n - 1)[1]) / (at(n + 1)[0] - at(n - 1)[0]);
+  const k2 = k * k, k3 = k2 * k; return Math.max(0, (2 * k3 - 3 * k2 + 1) * a + (k3 - 2 * k2 + k) * h * slope(i) + (3 * k2 - 2 * k3) * b + (k3 - k2) * h * slope(i + 1));
+};
+const halfWidth = curve([[88, 0], [96, 70], [115, 125], [150, 172], [200, 208], [300, 268], [400, 274], [500, 264], [560, 246], [620, 236], [700, 229], [750, 218], [800, 198], [850, 162], [900, 106], [930, 60], [948, 0]]);
+const front = curve([[88, 0], [96, 85], [115, 150], [150, 208], [200, 246], [260, 266], [350, 278], [450, 284], [522, 270], [600, 274], [712, 284], [790, 276], [850, 276], [900, 246], [930, 180], [948, 40]]);
+const back = curve([[88, 0], [96, 90], [115, 160], [150, 222], [200, 266], [300, 312], [400, 322], [500, 306], [600, 262], [700, 190], [800, 130], [900, 80], [948, 40]]);
+const surface = (a, y) => {
+  const s = Math.sin(a), c = Math.cos(a), x = halfWidth(y) * s, f = Math.max(0, c);
+  let z = c > 0 ? front(y) * c ** .82 : back(y) * c;
+  const on = f * f, m = Math.abs(x);
+  z += on * (62 * bell(x, 30) * bell(y - 612, 34) + 34 * bell(x, 24) * bell(y - 555, 50) + 16 * bell(m - 44, 20) * bell(y - 620, 22) + 9 * bell(y - 462, 26) * bell(m - 100, 90) - 13 * bell(m - 99, 46) * bell(y - 524, 26) + 9 * bell(x, 80) * bell(y - 690, 22) + 7 * bell(x, 60) * bell(y - 742, 16) + 12 * bell(x, 70) * bell(y - 850, 45) + 9 * bell(m - 150, 45) * bell(y - 610, 45));
+  return [x * PX, (MID - y) * PX, z * PX];
 };
 {
-  const geo = new T.SphereGeometry(1, 360, 300), pos = geo.attributes.position, col = new Float32Array(pos.count * 3), u = new T.Vector3();
-  const skin = new T.Color(SKIN), dark = new T.Color(HAIR), lipC = new T.Color(0xc4837a), red = new T.Color(0xe59b80), deep = new T.Color(0x6e3a32), shade = new T.Color(0xb98262), c = new T.Color();
-  for (let i = 0; i < pos.count; i++) {
-    const f = sculpt(u.fromBufferAttribute(pos, i)); pos.setXYZ(i, ...f.p);
-    c.copy(skin).lerp(red, f.blush * .22 + (f.n + .5) * .05).lerp(shade, f.under * .26).lerp(lipC, Math.min(1, f.lip)).lerp(deep, Math.min(1, f.seam * .85 + f.nostril * .9)).lerp(dark, Math.max(f.fuzz * .9, f.hair)).toArray(col, i * 3);
+  const ROWS = 150, COLS = 180, pos = [], uv = [], idx = [];
+  for (let j = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++) {
+    const v = (1 - Math.cos(j / ROWS * Math.PI)) / 2, a = (i / COLS * 2 - 1) * Math.PI; pos.push(...surface(a, mix(TOP, BOTTOM, v))); uv.push(i / COLS, 1 - v);
+    if (j < ROWS && i < COLS) { const p = j * (COLS + 1) + i, q = p + COLS + 1; idx.push(p, q, p + 1, q, q + 1, p + 1); }
   }
-  geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.computeVertexNormals();
-  add(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: .6 }), 0, 0, 0, skull);
+  const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const face = new T.TextureLoader().load(window.FACE, () => kick()); face.colorSpace = T.SRGBColorSpace; face.anisotropy = 8;
+  add(geo, new T.MeshStandardMaterial({ map: face, emissiveMap: face, emissive: 0xffffff, emissiveIntensity: .45, color: 0xb0b0b0, roughness: .75 }), 0, 0, 0, skull);
 }
-/* Strands rooted on the sculpted surface: long curved ones for the swept top, short straight ones elsewhere */
+for (const s of [-1, 1]) {
+  const ear = ball(.075, SKIN, s * .243, -.035, -.02, skull); ear.scale.set(.34, 1.12, .62); ear.rotation.y = s * .35;
+  const fold = add(new T.TorusGeometry(.04, .009, 8, 24), 0xc08f79, s * .262, -.025, .004, skull); fold.rotation.y = s * .95; fold.scale.set(.6, 1.05, 1);
+}
+/* Hair volume: clumped strands over the baked hair, swept up and across like the photo */
 {
   let grain = 11; const rnd = () => (grain = grain * 16807 % 2147483647) / 2147483647, near = k => (rnd() - .5) * k;
-  const long = new T.ConeGeometry(1, 1, 3, 5, true); long.translate(0, .5, 0);
-  for (let i = 0, q = long.attributes.position; i < q.count; i++) { const y = q.getY(i), w = 1 - y ** 3; q.setXYZ(i, q.getX(i) / Math.max(.02, 1 - y) * w * (y > .99 ? 0 : 1), y - .3 * y * y, q.getZ(i) / Math.max(.02, 1 - y) * w * .006 * (y > .99 ? 0 : 1) + .62 * y * y); }
-  long.computeVertexNormals();
-  const short = new T.ConeGeometry(1, 1, 3, 1, true); short.translate(0, .5, 0);
-  const cast = (geo, n, rough) => { const h = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ roughness: rough, side: T.DoubleSide }), n); h.count = 0; h.frustumCulled = false; skull.add(h); return h; };
-  const locks = cast(long, 13000, .6), stubble = cast(short, 30000, .8), full = h => h.count >= h.instanceMatrix.count;
-  const o = new T.Object3D(), up = new T.Vector3(0, 1, 0), u = new T.Vector3(), nrm = new T.Vector3(), d = new T.Vector3(), comb = new T.Vector3(), side = new T.Vector3(), M = new T.Matrix4(), c = new T.Color();
-  const tint = (h, tone) => { h.setMatrixAt(h.count, o.matrix); h.setColorAt(h.count++, c.setHSL(.06, .22, tone)); };
-  const put = (f, len, wid, tone = .005 + rnd() * .01) => { if (full(stubble)) return; d.normalize(); o.position.set(...f.p).addScaledVector(nrm, -.004); o.quaternion.setFromUnitVectors(up, d); o.scale.set(wid, len, wid); o.updateMatrix(); tint(stubble, tone); };
-  const dense = (n, x0, x1, y0, y1, key, fn) => { for (let i = 0; i < n; i++) for (const s of [-1, 1]) {
-    const x = s * mix(x0, x1, rnd()), y = mix(y0, y1, rnd()); u.set(x, y, Math.sqrt(Math.max(.01, 1 - x * x - y * y))); nrm.copy(u); const f = sculpt(u); if (rnd() < f[key] * 1.1 - .15) fn(f, s, Math.abs(x)); } };
-  dense(1500, 0, .32, -.66, -.4, 'tache', (f, s, m) => { d.set(s * (.6 + m) + near(.3), -.45 + near(.3), 0).addScaledVector(nrm, .2); put(f, .012 + rnd() * .007, .0019); });
-  dense(260, 0, .1, -.82, -.66, 'soul', f => { d.set(near(.3), -1, 0).addScaledVector(nrm, .3); put(f, .013, .002); });
-  dense(1700, .08, .6, .16, .36, 'brow', (f, s, m) => { d.set(s, mix(.7, -.25, step(.1, .42, m)) + near(.2), 0).addScaledVector(nrm, .15); put(f, .015 + rnd() * .005, .0017); });
-  dense(700, .2, .42, -.95, -.5, 'link', (f, s) => { d.set(s * .1 + near(.3), -1, 0).addScaledVector(nrm, .3); put(f, .013 + rnd() * .006, .0021); });
-  /* Cropped top: strands gather into clumps that share a tip, swept up at the front and across the crown */
-  const clumps = [];
-  while (clumps.length < 230) {
-    const y = mix(.44, 1, rnd()), a = rnd() * Math.PI * 2, q = Math.sqrt(1 - y * y); u.set(q * Math.cos(a), y, q * Math.sin(a)); const f = sculpt(u); if (f.hair < .5) continue;
-    nrm.copy(u); const fr = step(.05, .75, u.z), edge = step(.44, .7, y), len = mix(.05, mix(.085, .115, fr), edge) * (.85 + rnd() * .35);
-    comb.set(.85 + near(.5), .15, mix(-.4, -.15, fr) + near(.5)).addScaledVector(nrm, -comb.dot(nrm)).normalize();
-    const rise = nrm.clone().multiplyScalar(mix(.18, .72, fr) * (.85 + rnd() * .3)).addScaledVector(comb, .75).add(side.set(0, fr * .25, 0)).normalize().multiplyScalar(len);
-    clumps.push({ u: u.clone(), rise, tip: new T.Vector3(...f.p).addScaledVector(rise, .72).addScaledVector(comb, len * .55) });
+  const geo = new T.ConeGeometry(1, 1, 3, 5, true), q = geo.attributes.position; geo.translate(0, .5, 0);
+  for (let i = 0; i < q.count; i++) { const y = q.getY(i), w = y > .99 ? 0 : (1 - y ** 3) / Math.max(.02, 1 - y); q.setXYZ(i, q.getX(i) * w, y - .3 * y * y, q.getZ(i) * w * .006 + .62 * y * y); }
+  geo.computeVertexNormals();
+  const N = 6500, hair = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ roughness: .55, side: T.DoubleSide }), N); hair.frustumCulled = false; skull.add(hair);
+  const v = () => new T.Vector3(), nrm = v(), at = v(), e1 = v(), e2 = v(), comb = v(), side = v(), d = v(), bend = v(), M = new T.Matrix4(), c = new T.Color();
+  const root = (a, y) => { at.set(...surface(a, y)); e1.set(...surface(a + .02, y)).sub(at); e2.set(...surface(a, y + 2)).sub(at); nrm.crossVectors(e2, e1).normalize(); };
+  const spot = () => [(rnd() * 2 - 1) * Math.PI, 90 + rnd() ** 1.5 * 150], low = a => 240 + 60 * (1 - Math.cos(a)) / 2;
+  const clumps = Array.from({ length: 260 }, () => {
+    const [a, y] = spot(); root(a, y); const fr = Math.max(0, Math.cos(a)), len = mix(.06, .085, fr) * (.8 + rnd() * .45) * mix(1, .6, Math.min(1, (y - 90) / 150));
+    comb.set(.8 + near(.35), .3, -.25 + near(.35)).addScaledVector(nrm, -comb.dot(nrm)).normalize();
+    return { at: at.clone(), rise: nrm.clone().multiplyScalar(mix(.12, .3, fr)).addScaledVector(comb, 1).normalize().multiplyScalar(len), tip: at.clone().addScaledVector(nrm, len * .16).addScaledVector(comb, len * .95) };
+  });
+  for (let i = 0; i < N; i++) {
+    const [a, y] = spot(); root(a, y); if (y > low(a)) { i--; continue; }
+    let best = clumps[0], far = 9; for (const k of clumps) { const g = k.at.distanceToSquared(at); if (g < far) { far = g; best = k; } }
+    const l = .65 + rnd() * .45; at.addScaledVector(nrm, -.006); d.copy(best.rise).multiplyScalar(l);
+    bend.copy(best.tip).sub(at).setLength(best.rise.length()).multiplyScalar(l).addScaledVector(d, -.7).divideScalar(.62);
+    side.crossVectors(d, bend).setLength(.0028); M.makeBasis(side, d, bend).setPosition(at); hair.setMatrixAt(i, M); hair.setColorAt(i, c.setHSL(.9, .08, .003 + rnd() * .009));
   }
-  const tip = new T.Vector3(), bend = new T.Vector3();
-  for (let i = 0; i < 160000 && !(full(locks) && full(stubble)); i++) {
-    const y = rnd() * 2 - 1, a = rnd() * Math.PI * 2, q = Math.sqrt(1 - y * y); u.set(q * Math.cos(a), y, q * Math.sin(a)); nrm.copy(u);
-    const f = sculpt(u), s = Math.sign(u.x) || 1, pick = rnd();
-    if (f.hair > .3 && y > .42 && !full(locks)) {
-      let best = clumps[0], near1 = 9; for (const k of clumps) { const g = k.u.distanceToSquared(u); if (g < near1) { near1 = g; best = k; } }
-      o.position.set(...f.p).addScaledVector(nrm, -.006); const l = .68 + rnd() * .42;
-      d.copy(best.rise).multiplyScalar(l); tip.copy(best.tip).lerp(o.position.clone().add(bend.copy(best.tip).sub(o.position).normalize().multiplyScalar(best.rise.length())), .52);
-      bend.copy(tip).sub(o.position).multiplyScalar(l).addScaledVector(d, -.7).divideScalar(.62);
-      side.crossVectors(d, bend); if (side.lengthSq() < 1e-9) continue; side.normalize().multiplyScalar(.0029);
-      M.makeBasis(side, d, bend); o.matrix.copy(M).setPosition(o.position); tint(locks, .005 + rnd() * .012);
-    }
-    if (f.hair > .3 && y < .62 && f.ang > .78 && pick < .75) {
-      d.set(s * .12 + near(.35), -.85 + near(.35), -.45 + near(.3)).addScaledVector(nrm, .4); put(f, mix(.012, .042, step(0, .55, y)), .0025, .005 + rnd() * .01);
-    } else if (f.beard > .15 && pick < f.beard) {
-      d.set(s * .1 + near(.45), -1 + near(.4), .12 + near(.4)).addScaledVector(nrm, .42); put(f, mix(.017, .009, step(-.6, .1, y)) * (.8 + rnd() * .5), .0024, .005 + rnd() * .01);
-    }
-  }
-}
-const lids = [], part = (r, a, b, c, p) => add(new T.SphereGeometry(r, 40, 20, 0, Math.PI * 2, a * Math.PI, (b - a) * Math.PI), mat(c, { side: T.DoubleSide, roughness: .6 }), 0, 0, 0, p);
-for (const s of [-1, 1]) {
-  const ear = ball(.07, SKIN, s * .292, -.02, -.015, skull); ear.scale.set(.34, 1.1, .64); ear.rotation.y = s * .35;
-  const fold = add(new T.TorusGeometry(.038, .009, 8, 24), 0xdba98a, s * .312, -.008, .018, skull); fold.rotation.y = s * .8; fold.scale.set(.85, 1.25, 1);
-  const e = group(s * .104, .017, .243, skull); e.scale.set(1.42, 1.2, 1.12); e.rotation.y = s * .14;
-  add(new T.SphereGeometry(.044, 32, 24), mat(0xefe7e0, { roughness: .25 }), 0, 0, 0, e);
-  const iris = add(new T.SphereGeometry(.0215, 24, 16), mat(0x3b2317, { roughness: .2 }), -s * .001, .001, .033, e); iris.scale.z = .62; const pupil = ball(.0105, 0x080504, -s * .001, .001, .0425, e); pupil.scale.z = .5;
-  ball(.0038, new T.MeshBasicMaterial({ color: 0xffffff }), .006, .009, .0465, e).castShadow = false;
-  const LID = 0xedc5a6, upper = part(.0475, 0, .36, LID, e), lash = part(.0482, .346, .378, HAIR, e); upper.rotation.x = lash.rotation.x = .02;
-  part(.0468, .645, 1, LID, e); lids.push(e);
 }
 
 const arm = s => {
@@ -282,7 +238,6 @@ const pose = dt => {
   hL.rotation.x = J.hL; hR.rotation.x = J.hR; kL.rotation.x = J.kL; kR.rotation.x = J.kR;
   sL.rotation.set(J.sL, 0, J.zL); sR.rotation.set(J.sR, 0, J.zR); eL.rotation.set(J.eL, 0, J.wL); eR.rotation.set(J.eR, 0, J.wR);
   hips.position.y = HIP + J.y; chest.rotation.set(J.tilt, 0, J.sway); head.rotation.set(J.hx, J.hy, -J.sway * .6);
-  const bl = t % 3.7 < .12 ? .12 : 1.2; for (const e of lids) e.scale.y = bl;
 };
 let speed = 0;
 const frame = now => {

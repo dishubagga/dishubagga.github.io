@@ -54,8 +54,9 @@ header nav{display:flex;gap:clamp(12px,2.4vw,28px)}
 .lead{color:var(--soft);max-width:62ch;margin-top:14px}
 .feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:center;margin:48px 0 64px}
 .feat h3{font-size:36px}.feat p{margin-top:14px;color:var(--soft)}
-.nums{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin:26px 0}
+.nums{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:16px;margin:26px 0}
 .nums b{display:block;font-size:clamp(26px,3vw,36px);line-height:1.1;color:var(--red)}.nums span{font-size:15px;color:var(--soft)}
+.nums>div{display:grid;grid-template-rows:auto 1fr}.wins{margin-top:22px;padding:0;list-style:none;display:grid;gap:12px;color:var(--soft)}.wins b{color:#fff}.feat .note{font-size:14px;line-height:1.45}
 .shots{position:relative;perspective:1400px;padding:0 8% 10% 0}
 .shots img{display:block;max-width:100%;height:auto;border-radius:14px;box-shadow:0 30px 60px #0008;transition:transform .5s}
 .shots img:first-child{transform:rotateY(-16deg) rotateX(5deg)}
@@ -77,6 +78,7 @@ footer{background:var(--navy);color:#fff}footer .row{margin-top:26px}footer .btn
 @media(max-width:680px){
 #top{align-items:flex-start;padding-top:22px}#top>div{width:100%}#top p{font-size:17px;margin:12px 0 16px}h1{font-size:38px}
 .step:not(#top){align-items:flex-end;padding-bottom:16px}.card{width:100%;padding:18px 20px}.card h2{font-size:26px}.card ul{font-size:15px;gap:5px;margin-top:10px}
+.nums{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.85fr);gap:14px}.nums b{font-size:23px}
 #line{transition:opacity .25s,visibility .25s}#line.start{opacity:0;visibility:hidden}
 #line::before{content:"";position:absolute;inset:8px 16px auto;height:78px;border-radius:18px;background:var(--panel)}
 #line nav{left:46px;right:46px;top:32px;bottom:auto}#line img{width:36px;height:36px;top:-16px;margin-left:-18px}
@@ -98,7 +100,7 @@ footer{background:var(--navy);color:#fff}footer .row{margin-top:26px}footer .btn
 <div class="row"><a class="btn fill" id="walk-me" href="#career">Walk with me</a><a class="btn" href="#projects">See projects</a></div>
 </div></section>
 <section class="step" id="career"><div class="card"><p class="when">Current job, since July 2023</p><h2>Deutsche Bank</h2><p class="role">Software engineer, Berlin</p><ul><li>Build THKS, where insolvency administrators, fiduciaries and legal entities open accounts digitally.</li><li>Java, Spring Boot and Angular microservices for regulated account opening and authentication.</li><li>Replaced manual onboarding steps with secure digital workflows.</li><li>Design AI automations and MCP integrations. AI Engineering Advocate and AI Guild speaker.</li></ul></div></section>
-<section class="step" id="ordinny"><div class="card"><p class="when">Side project, since August 2026</p><h2>Ordinny</h2><p class="role"><a href="https://ordinny.com">ordinny.com</a>, Berlin</p><ul><li>An ordering platform for family and friends who run restaurants.</li><li>I own all of it: features, development, deployment and support.</li></ul><p style="margin-top:14px"><a href="#projects"><b>See what it does</b></a></p></div></section>
+<section class="step" id="ordinny"><div class="card"><p class="when">Side project, since August 2026</p><h2>Ordinny</h2><p class="role"><a href="https://ordinny.com">ordinny.com</a>, Berlin</p><ul><li>Helps restaurants sell directly to their guests, with 0% commission.</li><li>Over €10,000 in sales so far. Restaurants keep their own customer list and can use their own domain.</li><li>I run all of it, from product to support.</li></ul><p style="margin-top:14px"><a href="#projects"><b>See what it does</b></a></p></div></section>
 <section class="step" id="storm"><div class="card"><p class="when">May 2022 – May 2023</p><h2>Storm Reply</h2><p class="role">Software developer, Frankfurt</p><ul><li>Moved a contact centre to Amazon Connect, with custom control panels in React.</li><li>Selected for the Amazon Connect ambassador group.</li><li>Wrote Terraform templates and ran AWS Well-Architected Reviews for clients.</li></ul></div></section>
 <section class="step" id="daino"><div class="card"><p class="when">October 2021 – March 2022</p><h2>Daino</h2><p class="role">Co-founder, student startup of three, Chemnitz</p><ul><li>Research data management for a university department. Awarded the top grade, 1.0.</li><li>Collected 32,000 publication data points, then cleaned and structured them.</li><li>Grouped publications by research area with NLP.</li></ul></div></section>
 <section class="step" id="umyno"><div class="card"><p class="when">April 2021 – May 2022</p><h2>Umyno Solutions</h2><p class="role">Software developer, Frankfurt</p><ul><li>Built management systems from scratch with Angular, Angular Material and Python Flask.</li><li>Set up GitHub Actions to lint, test and deploy automatically.</li></ul></div></section>
@@ -109,10 +111,10 @@ footer{background:var(--navy);color:#fff}footer .row{margin-top:26px}footer .btn
 <h2>Things I’ve built</h2>
 <p class="lead">From a platform restaurants use to take orders, to small tools that fixed something annoying. The code is in private repositories; I’m happy to walk you through any of it.</p>
 <div class="feat"><div><h3>Ordinny</h3>
-<p>Restaurants get their own ordering website for pickup, delivery and table orders. They pay a flat monthly fee instead of commission, so they keep more of each sale and own their customer data.</p>
-<div class="nums"><div><b>€10,000+</b><span>in sales for restaurants</span></div><div><b>11</b><span>storefront languages</span></div><div><b>0%</b><span>commission per order</span></div></div>
-<p>Orders flow through Pub/Sub with a transactional outbox and dead letter queues, so failed messages can be recovered. It also prints receipts, takes Stripe payments and runs on web, mobile and desktop.</p>
-<p>React, TypeScript, Spring Boot, Cloud Run, Firebase, Terraform, Cloudflare</p>
+<p>Delivery apps take a cut of every order and keep the customer. Ordinny gives restaurants their own ordering website, so the money and the relationship stay with them.</p>
+<div class="nums"><div><b>€10,000+</b><span>in sales for restaurants</span></div><div><b>€3,000</b><span>maximum commission saved*</span></div><div><b>0%</b><span>commission per order</span></div></div>
+<ul class="wins"><li><b>Direct customer relationships.</b> Every order builds the restaurant’s own customer list, showing who orders and how often.</li><li><b>More repeat orders.</b> Restaurants email coupons to guests who agreed to hear from them.</li><li><b>Their own domain and brand.</b> Guests order on the restaurant’s own web address, with its logo and colours.</li><li><b>Costs they can plan.</b> One flat monthly fee, however much they sell.</li><li><b>More ways to sell.</b> Pickup, delivery, table orders by QR code and bookings, in 11 languages.</li></ul>
+<p class="note">*Estimate: what a delivery app would charge on €10,000 of orders at the typical 13–30% commission (€1,300–€3,000), before Ordinny’s monthly fee.</p>
 <p><a class="btn" style="border-color:#fff;color:#fff" href="https://ordinny.com">Visit ordinny.com</a></p></div>
 <div class="shots"><img src="ordinny-desktop.jpg" width="1440" height="900" alt="Ordinny demo restaurant website on desktop"><img src="ordinny-phone.jpg" width="780" height="1688" alt="Ordinny demo menu on a phone"></div></div>
 <div class="fun"><h3>On the side I explore and create some fun projects</h3></div>
@@ -141,5 +143,6 @@ footer{background:var(--navy);color:#fff}footer .row{margin-top:26px}footer .btn
 </main>
 <footer class="band" id="contact"><div class="in"><h2>Let’s talk</h2><p>Berlin, Germany. Write to me at dishubagga9111@gmail.com.</p><div class="row"><a class="btn fill" href="mailto:dishubagga9111@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/dishu-bagga-632236163/">LinkedIn</a><a class="btn" href="https://github.com/dishubagga">GitHub</a></div></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="face.js"></script>
 <script src="scene.js"></script>
 </body></html>
