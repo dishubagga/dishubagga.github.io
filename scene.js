@@ -28,7 +28,7 @@ const cap = (r, l, c, x, y, z, p) => add(new T.CapsuleGeometry(r, l, 8, 20), c, 
 const group = (x, y, z, p = scene) => { const g = new T.Group(); g.position.set(x, y, z); p.add(g); return g; };
 
 /* Character: faces +z, feet at y 0 */
-const SKIN = 0xd8ae9c, JEAN = 0x1e2027, WHITE = 0xffffff, HIP = 1.07;
+const SKIN = 0xecba99, JEAN = 0x1e2027, WHITE = 0xffffff, HIP = 1.07;
 const cloth = (draw, u, v, o) => {
   const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d'));
   const x = new T.CanvasTexture(c); x.wrapS = x.wrapT = T.RepeatWrapping; x.repeat.set(u, v); x.anisotropy = 8;
@@ -88,7 +88,8 @@ const surface = (a, y) => {
   const face = new T.TextureLoader().load(window.HEAD, () => kick()); face.colorSpace = T.SRGBColorSpace; face.anisotropy = 8;
   inner = add(geo, new T.MeshStandardMaterial({ map: face, emissiveMap: face, emissive: 0xffffff, emissiveIntensity: .45, color: 0xb0b0b0, roughness: .75 }), 0, 0, 0, skull);
 }
-/* The photo itself, cut out along its real outline and curved over the front of the head */
+/* Illustrated face curved over the front of the head. Eyes, brows and mouth are drawn live, so it can blink, look around and grin. */
+let express;
 {
   const W = 620, H = 920, X0 = 190, Y0 = 40, geo = new T.PlaneGeometry(W * PX, H * PX, 90, 130), q = geo.attributes.position;
   for (let i = 0; i < q.count; i++) {
@@ -96,8 +97,35 @@ const surface = (a, y) => {
     q.setXYZ(i, x * PX, (MID - y) * PX, surface(a * .97, Math.min(880, Math.max(230, y)))[2] - bell(y - 40, 130) * .1 + .014);
   }
   geo.computeVertexNormals();
-  const cut = new T.TextureLoader().load(window.FACE, () => kick()); cut.colorSpace = T.SRGBColorSpace; cut.anisotropy = 8;
-  add(geo, new T.MeshStandardMaterial({ map: cut, emissiveMap: cut, emissive: 0xffffff, emissiveIntensity: .72, color: 0x707070, roughness: .9, transparent: true, alphaTest: .04 }), 0, 0, 0, skull).castShadow = false;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), base = new Image(); cv.width = W; cv.height = H;
+  const cut = new T.CanvasTexture(cv); cut.colorSpace = T.SRGBColorSpace; cut.anisotropy = 8;
+  const INK = '#1a1416', fill = (c, d) => { g.fillStyle = c; g.fill(new Path2D(d)); }, line = (c, w, d) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.stroke(new Path2D(d)); };
+  const tache = 'M500 662C478 638 448 640 420 652C384 658 358 670 358 696C358 712 364 724 374 732C380 716 392 706 410 703C444 698 470 682 500 686C530 682 556 698 594 704C606 706 618 716 624 732C634 724 640 712 640 696C640 670 616 658 580 652C552 640 522 638 500 662Z';
+  const brow = 'M306 490C326 452 366 434 412 435C440 436 458 446 462 462C462 474 452 480 438 478C392 468 346 474 306 490Z';
+  let was = '';
+  express = (blink, grin, gx, gy) => {
+    const key = [blink * 12, grin * 14, gx * 1.5, gy * 1.5].map(Math.round).join(); if (key === was || !base.complete || !base.naturalWidth) return; was = key;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(base, 0, 0); g.translate(-X0, -Y0);
+    const lip = 760 + grin * 30, gap = 736 + grin * 36, teeth = 727 + grin * 6;
+    fill('#c96a64', `M396 700C440 694 470 684 498 692C526 684 560 694 606 700C584 ${lip - 18} 546 ${lip} 500 ${lip}S416 ${lip - 18} 396 700Z`);
+    g.save(); g.clip(new Path2D(`M412 704C460 708 540 708 590 704C570 ${gap - 7} 540 ${gap} 500 ${gap}S432 ${gap - 7} 412 704Z`));
+    g.fillStyle = '#5a2226'; g.fillRect(380, 690, 240, 120); g.fillStyle = '#e0776f'; g.beginPath(); g.ellipse(500, gap + 8, 52, 24, 0, 0, 7); g.fill();
+    fill('#fff8f1', `M400 700H602V706C566 ${teeth - 2} 540 ${teeth + 2} 500 ${teeth + 2}S436 ${teeth - 2} 400 706Z`); g.restore();
+    fill(INK, tache);
+    for (const s of [0, 1]) {
+      g.save(); if (s) { g.translate(996, 0); g.scale(-1, 1); }
+      g.save(); g.translate(0, -grin * 12); fill(INK, brow); g.restore();
+      g.translate(396, 525); g.scale(1.16, 1.22); g.translate(-396, -525);
+      const lid = mix(496, 545, blink), low = mix(540, 546, blink) - grin * 3, eye = `M340 530C362 ${lid} 418 ${lid - 1} 448 529`;
+      g.save(); g.clip(new Path2D(eye + `C418 ${low} 372 ${low} 340 530Z`)); g.fillStyle = '#fffaf5'; g.fillRect(330, 480, 130, 80);
+      const ix = 398 + (s ? -gx : gx), iy = 519 + gy, dot = (c, x, y, q) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); };
+      dot('#4a2c21', ix, iy, 18); dot('#120b0a', ix, iy, 10); dot('#fff', ix + (s ? -7 : 7), iy - 7, 5.5); g.restore();
+      line(INK, 10, eye); line('#b06f5244', 6, 'M360 548C384 557 412 556 432 546'); g.restore();
+    }
+    cut.needsUpdate = true;
+  };
+  base.onload = () => { was = ''; express(0, 0, 0, 0); kick(); }; base.src = window.FACE;
+  add(geo, new T.MeshStandardMaterial({ map: cut, emissiveMap: cut, emissive: 0xffffff, emissiveIntensity: .5, color: 0xa0a0a0, roughness: .9, transparent: true, alphaTest: .04 }), 0, 0, 0, skull).castShadow = false;
   inner.scale.set(.94, .96, .96); inner.position.z = -.012;
 }
 
@@ -224,8 +252,11 @@ const pose = dt => {
   hL.rotation.x = J.hL; hR.rotation.x = J.hR; kL.rotation.x = J.kL; kR.rotation.x = J.kR;
   sL.rotation.set(J.sL, 0, J.zL); sR.rotation.set(J.sR, 0, J.zR); eL.rotation.set(J.eL, 0, J.wL); eR.rotation.set(J.eR, 0, J.wR);
   hips.position.y = HIP + J.y; chest.rotation.set(J.tilt, 0, J.sway); head.rotation.set(J.hx * .6, gaze - yaw, -J.sway * .6); skull.rotation.set(J.nod, 0, J.roll);
+  const b = t % 3.7, look = v > .04 ? Math.sign(speed) * 7 : Math.max(-9, Math.min(9, px * 12));
+  smile += ((act === 'wave' ? .55 + .45 * Math.sin(at * 9) : v > .04 ? .25 : .1) - smile) * k; eyeX += (look - eyeX) * k; eyeY += (Math.max(-5, Math.min(5, py * 6)) - eyeY) * k;
+  express(!still && b < .2 ? Math.sin(b / .2 * Math.PI) : 0, still ? .1 : smile, eyeX, eyeY);
 };
-let speed = 0, gaze = 0;
+let speed = 0, gaze = 0, smile = 0, eyeX = 0, eyeY = 0;
 const frame = now => {
   raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (!still) t += dt;
   const g = goal(), old = x; x = first || still ? g : x + Math.max(-14 * dt, Math.min(14 * dt, (g - x) * (1 - Math.exp(-dt * 5))));
@@ -235,7 +266,7 @@ const frame = now => {
   if (act && (at += dt) > WAVE) { act = ''; idle = 0; }
   if (!act && idle > 9 && !still) wave();
   const face = moving ? Math.sign(speed) * 1.35 : small ? 0 : -.3; yaw += (face - yaw) * (still ? 1 : 1 - Math.exp(-dt * 8));
-  /* The face stays towards the visitor, so the photo is never seen edge-on */
+  /* The face stays towards the visitor, so the drawn face is never seen edge-on */
   gaze += ((moving ? Math.sign(speed) * .24 : Math.max(-.24, Math.min(.24, px * .3))) - gaze) * (still ? 1 : 1 - Math.exp(-dt * 6));
   me.position.x = x; me.rotation.y = yaw; pose(dt); track();
   const wide = smooth(.15, .85, x / GAP); view = wide; campus.visible = !small; const D = small ? 10.8 + wide * 1.2 : 7 + wide * 3.6;
