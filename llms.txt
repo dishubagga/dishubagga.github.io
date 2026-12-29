@@ -4,14 +4,17 @@
 
 Dishu Bagga lives in Berlin, Germany, and has more than five years of experience in banking, cloud consulting and SaaS.
 
-## Career
+## Professional experience
 
 - Deutsche Bank, Berlin (July 2023 – now): Software Engineer. Builds THKS (TreuhandkontenService), a platform where insolvency administrators, fiduciaries and legal entities open accounts digitally. Java, Spring Boot, Angular, Google Cloud. AI Engineering Advocate and AI Guild speaker.
-- Ordinny (August 2026 – now): creator, as a side project. Online ordering for restaurants with 0% commission per order. React, Spring Boot, Cloud Run, Firebase, Stripe, Cloudflare.
 - Storm Reply, Frankfurt (May 2022 – May 2023): Software Developer. Amazon Connect, React, Terraform, AWS Well-Architected Reviews.
-- Daino, Chemnitz (October 2021 – March 2022): Co-founder of a student startup for research data management. Python, NLP.
 - Umyno Solutions, Frankfurt (April 2021 – May 2022): Software Developer. Angular, Python Flask, GitHub Actions.
 - ETAS (Bosch), Stuttgart (October 2020 – March 2021): Software Developer Intern. Sensor data dashboard, REST APIs, WebSockets.
+
+## Projects
+
+- Ordinny (August 2026 – now): creator, as a side project. Online ordering for restaurants with 0% commission per order. React, Spring Boot, Cloud Run, Firebase, Stripe, Cloudflare.
+- Daino, Chemnitz (October 2021 – March 2022): Co-founder of a student startup for research data management. Python, NLP.
 
 ## Talk
 

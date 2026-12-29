@@ -164,7 +164,7 @@ let campus;
   campus = group(1.9, 0, -6); box(4.6, 2.5, 2, 0xf4f0ee, 1, 0, 0, campus); const f = group(1, 0, 0, campus); windows(4.4, 2, 2, 6, 2, f, .4); box(1.5, 3.1, 2.2, 0xb9674a, -1.6, 0, .1, campus);
 }
 { // sensor car
-  const g = group(GAP * 6 + 1.9, 0, -2.9); const c = 0xe8402a;
+  const g = group(GAP * 4 + 1.9, 0, -2.9); const c = 0xe8402a;
   const b = cap(.42, 2.1, c, 0, .62, 0, g); b.rotation.z = Math.PI / 2; b.scale.z = 1.5; b.scale.x = .85;
   const t = ball(.8, 0x2c3a5e, -.1, .95, 0, g); t.scale.set(1.05, .72, .72); box(.95, .07, .85, c, -.1, 1.47, 0, g);
   for (const x of [-.85, .85]) for (const z of [-.5, .5]) { const w = cyl(.31, .31, .2, 0x191c26, x, .2, z, g); w.rotation.x = Math.PI / 2; const h = cyl(.15, .15, .22, 0xdfe3ec, x, .2, z, g); h.rotation.x = Math.PI / 2; }
@@ -172,14 +172,14 @@ let campus;
   for (let i = 0; i < 3; i++) { const m = new T.MeshBasicMaterial({ color: 0xe8402a, transparent: true }), r = new T.Mesh(new T.TorusGeometry(1, .02, 8, 60), m); r.rotation.x = Math.PI / 2; r.position.set(-.1, 1.72, 0); g.add(r); ticks.push(t => { const k = (t * .4 + i / 3) % 1; r.scale.setScalar(.2 + k * 1.7); m.opacity = 1 - k; }); }
 }
 { // Frankfurt towers
-  const x = GAP * 5 + .8; tower(x - 2.2, -7, 1.7, 5.2, 0x3e5c8a); tower(x, -8, 1.8, 7.6, 0x2b3f6b); tower(x + 2.2, -6.6, 1.6, 4.4, 0xc7604a); tower(x + 3.9, -8.4, 1.6, 6.2, 0x54749e); cyl(.03, .06, 1.6, WHITE, x, 7.6, -8, scene, 8);
+  const x = GAP * 3 + .8; tower(x - 2.2, -7, 1.7, 5.2, 0x3e5c8a); tower(x, -8, 1.8, 7.6, 0x2b3f6b); tower(x + 2.2, -6.6, 1.6, 4.4, 0xc7604a); tower(x + 3.9, -8.4, 1.6, 6.2, 0x54749e); cyl(.03, .06, 1.6, WHITE, x, 7.6, -8, scene, 8);
 }
 { // clustered publications
-  const g = group(GAP * 4 + 2.3, 0, -3.4); cyl(1.5, 1.6, .25, 0x2b3f6b, 0, 0, 0, g, 40);
+  const g = group(GAP * 6 + 2.3, 0, -3.4); cyl(1.5, 1.6, .25, 0x2b3f6b, 0, 0, 0, g, 40);
   [0xe8402a, 0x3e7cb1, 0xf2b84b].forEach((c, k) => { const q = group(0, 0, 0, g); for (let i = 0; i < 16; i++) { const a = rnd() * 6.3, r = rnd() * .5; const m = box(.24, .32, .05, c, (k - 1) * 1.15 + Math.cos(a) * r, .8 + (k % 2) * 1 + rnd() * 1.1, Math.sin(a) * r, q); m.rotation.y = rnd() * 2 - 1; ticks.push(t => m.rotation.y = Math.sin(t * .8 + i) * .6); } ticks.push(t => q.position.y = Math.sin(t + k * 2) * .1); });
 }
 { // cloud and racks
-  const g = group(GAP * 3 + 2.5, 0, -3.8);
+  const g = group(GAP * 2 + 2.5, 0, -3.8);
   for (let i = -1; i < 2; i++) { box(.8, 1.9, .8, 0x24335c, i * 1.05, 0, 0, g); for (let j = 0; j < 5; j++) { box(.6, .07, .04, 0x6f86b8, i * 1.05, .3 + j * .32, .4, g); const l = ball(.035, new T.MeshBasicMaterial({ color: 0xff7a5c }), i * 1.05 + .22, .5 + j * .32, .41, g); l.castShadow = false; ticks.push(t => l.visible = Math.sin(t * 4 + i * 3 + j * 1.7) > -.4); } }
   const c = group(0, 3.2, 0, g); [[0, 0, .75], [-.8, -.15, .55], [.8, -.12, .58], [.35, .35, .6], [-.4, .28, .55], [1.35, -.25, .36], [-1.3, -.27, .34]].forEach(([x, y, r]) => ball(r, WHITE, x, y, 0, c)); ticks.push(t => { c.position.y = 3.2 + Math.sin(t) * .12; });
 }
@@ -190,7 +190,7 @@ let campus;
   const t = group(GAP * 1 + 5.1, 0, -9); t.scale.setScalar(.66); cyl(.16, .42, 6, 0xd8d3d6, 0, 0, 0, t); add(new T.SphereGeometry(.75, 32, 24), mat(0xc4cad6, { metalness: .5, roughness: .35 }), 0, 6.3, 0, t); cyl(.1, .14, 1, 0xd8d3d6, 0, 7, 0, t); cyl(.02, .07, 2, 0xe8402a, 0, 8, 0, t);
 }
 { // restaurant
-  const g = group(GAP * 2 + 1.2, 0, -4.2); box(4.6, 3.4, 2, 0xffd9b8, 0, 0, 0, g); box(4.8, .2, 2.2, 0x24335c, 0, 3.4, 0, g); box(1.7, 1.2, .1, WIN, -1, .65, 1, g); box(.95, 1.9, .1, 0x24335c, 1.2, 0, 1, g); box(.6, .8, .12, WIN, 1.2, .9, 1.01, g);
+  const g = group(GAP * 5 + 1.2, 0, -4.2); box(4.6, 3.4, 2, 0xffd9b8, 0, 0, 0, g); box(4.8, .2, 2.2, 0x24335c, 0, 3.4, 0, g); box(1.7, 1.2, .1, WIN, -1, .65, 1, g); box(.95, 1.9, .1, 0x24335c, 1.2, 0, 1, g); box(.6, .8, .12, WIN, 1.2, .9, 1.01, g);
   for (let i = 0; i < 9; i++) { const a = box(.51, .07, 1, i % 2 ? WHITE : 0xe8402a, -2.05 + i * .5125, 2.05, 1.4, g); a.rotation.x = .42; }
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 112; const q = cv.getContext('2d'); q.fillStyle = '#24335c'; q.fillRect(0, 0, 512, 112); q.fillStyle = '#fff'; q.font = '800 76px Figtree,system-ui,sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('Ordinny', 256, 60);
   const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; add(new T.BoxGeometry(2.7, .6, .1), new T.MeshStandardMaterial({ map: tx }), 0, 2.93, 1.05, g);
@@ -308,7 +308,7 @@ const startTour = e => {
   const go = now => {
     const gone = now - t0, last = i === steps.length - 1; scrollTo({ top: mix(from, stopAt(i), smooth(0, 1, gone / TRAVEL)), behavior: 'instant' });
     if (gone > TRAVEL) {
-      if (!waiting) speak(small ? 'Take your time' : 'Take your time, I’ll wait while you read.', last ? 'See my projects' : 'Next stop', last ? '#projects' : '#' + steps[i + 1].id, true);
+      if (!waiting) speak(small ? 'Take your time' : 'Take your time, I’ll wait while you read.', last ? 'More projects' : steps[i + 1].id === 'ordinny' ? 'See my projects' : 'Next stop', last ? '#projects' : '#' + steps[i + 1].id, true);
       say.style.setProperty('--t', Math.min(1, (gone - TRAVEL) / readTime[i]));
       if (skip || gone > TRAVEL + readTime[i]) { if (last) return stopTour(); waiting = skip = false; from = stopAt(i++); t0 = now; }
     }
