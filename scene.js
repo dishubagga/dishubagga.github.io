@@ -233,6 +233,24 @@ const track = () => {
 stops.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); stopTour(); scrollTo({ top: i ? stopAt(i) : 0, behavior: still ? 'instant' : 'smooth' }); }));
 line.hidden = false;
 
+/* Speech bubble: beside the head, or above it when the screen is too narrow, until the walk starts. It returns at each stop to say he is waiting */
+const say = document.getElementById('say'), skullBox = new T.Box3(), spot = new T.Vector3(); let headAt = null, waiting = false;
+const [sayText, sayGo] = say.children;
+const speak = (text, go, href, wait) => { waiting = wait; if (wait) say.style.setProperty('--t', 0); sayText.textContent = text; sayGo.textContent = go; say.setAttribute('href', href); say.classList.toggle('wait', wait); };
+const talk = () => {
+  const start = scrollY < 40 && x < GAP * .1, show = start || waiting; say.classList.toggle('off', !show); if (!show) return;
+  if (start && !waiting && say.classList.contains('wait')) speak('Hi! Let me walk you through my career.', 'Let’s go', '#career', false);
+  if (!headAt) { skullBox.setFromObject(skull); headAt = { y: (skullBox.min.y + skullBox.max.y) / 2, top: skullBox.max.y, r: (skullBox.max.x - skullBox.min.x) / 2 }; }
+  const w = stage.clientWidth, h = stage.clientHeight, sw = say.offsetWidth, sh = say.offsetHeight, edge = w - sw - 10;
+  const at2d = (wx, wy) => { spot.set(wx, wy, 0).project(cam); return [(spot.x + 1) / 2 * w, (1 - spot.y) / 2 * h]; };
+  let [left, top] = at2d(x + headAt.r, headAt.y); left += 16; top -= sh / 2;
+  const above = left > edge + 14; say.classList.toggle('above', above);
+  if (above) { [left, top] = at2d(x, headAt.top); left -= sw / 2; top = Math.max(8, top - sh - 16); }
+  if (small && waiting) top = Math.max(94, top); /* clear of the timeline panel */
+  say.style.left = Math.min(left, edge) + 'px'; say.style.top = top + 'px';
+};
+say.hidden = false;
+
 /* Animation */
 let x = 0, ph = 0, yaw = 0, act = '', at = 0, t = 1, last = 0, on = true, raf = 0, idle = 0, view = 0, px = 0, py = 0, first = true;
 const J = {}, WAVE = 2.4;
@@ -274,28 +292,40 @@ const frame = now => {
   cam.position.set(x + (small ? .5 : .2) * wide, ty + .75 + wide * .5, D); cam.lookAt(x + .5 * wide, ty, 0);
   sun.position.set(x - 6, 9, 8); sun.target.position.set(x, 0, -2);
   for (const f of ticks) f(t);
-  gl.render(scene, cam); first = false; if (on && !still) kick();
+  gl.render(scene, cam); talk(); first = false; if (on && !still) kick();
 };
 function kick() { if (!raf && on) raf = requestAnimationFrame(frame); }
 
 /* Guided walk: scrolls through every stop, pausing to read. Any input from the visitor hands control back. */
-let tour = 0;
-const stopTour = () => { cancelAnimationFrame(tour); tour = 0; };
+let tour = 0, skip = false;
+const stopTour = () => { cancelAnimationFrame(tour); tour = 0; waiting = false; };
 const stopAt = i => mids[i] - 56 - stage.clientHeight / 2;
-document.getElementById('walk-me').addEventListener('click', e => {
+const TRAVEL = 2600, readTime = steps.map(s => 1500 + s.textContent.trim().split(/\s+/).length * 230);
+const startTour = e => {
   if (still) return;
-  e.preventDefault(); stopTour();
-  const TRAVEL = 2600, READ = 3200; let i = 1, from = scrollY, t0 = performance.now();
+  e.preventDefault(); stopTour(); skip = false;
+  let i = 1, from = scrollY, t0 = performance.now();
   const go = now => {
-    const k = (now - t0) / TRAVEL; scrollTo({ top: mix(from, stopAt(i), smooth(0, 1, k)), behavior: 'instant' });
-    if (now - t0 > TRAVEL + READ) { if (i === steps.length - 1) return stopTour(); from = stopAt(i++); t0 = now; }
+    const gone = now - t0, last = i === steps.length - 1; scrollTo({ top: mix(from, stopAt(i), smooth(0, 1, gone / TRAVEL)), behavior: 'instant' });
+    if (gone > TRAVEL) {
+      if (!waiting) speak(small ? 'Take your time' : 'Take your time, I’ll wait while you read.', last ? 'See my projects' : 'Next stop', last ? '#projects' : '#' + steps[i + 1].id, true);
+      say.style.setProperty('--t', Math.min(1, (gone - TRAVEL) / readTime[i]));
+      if (skip || gone > TRAVEL + readTime[i]) { if (last) return stopTour(); waiting = skip = false; from = stopAt(i++); t0 = now; }
+    }
     tour = requestAnimationFrame(go);
   };
   tour = requestAnimationFrame(go);
+};
+document.getElementById('walk-me').addEventListener('click', startTour);
+say.addEventListener('click', e => {
+  if (!waiting) return startTour(e);
+  if (say.getAttribute('href') === '#projects') return stopTour();
+  e.preventDefault(); skip = true;
 });
-for (const n of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(n, stopTour, { passive: true });
+for (const n of ['wheel', 'touchmove']) addEventListener(n, stopTour, { passive: true });
+for (const n of ['touchstart', 'pointerdown', 'keydown']) addEventListener(n, e => { if (n === 'keydown' ? e.key === 'Tab' || (e.key === 'Enter' && say.contains(e.target)) : say.contains(e.target)) return; stopTour(); }, { passive: true });
 const ray = new T.Raycaster();
-gl.domElement.addEventListener('click', e => { const r = gl.domElement.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); if (ray.intersectObject(me, true).length) wave(); });
+gl.domElement.addEventListener('click', e => { const r = gl.domElement.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); if (ray.intersectObject(me, true).length) { if (still || scrollY >= 40) wave(); else startTour(e); } });
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; px = (e.clientX / innerWidth - (small ? .5 : .72)) * 1.6; py = (e.clientY / innerHeight - .4) * 1.4; }, { passive: true });
 addEventListener('scroll', kick, { passive: true });
 mq.addEventListener('change', theme);

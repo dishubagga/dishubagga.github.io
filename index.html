@@ -56,11 +56,18 @@ header nav{display:flex;gap:clamp(12px,2.4vw,28px)}
 #top{min-height:calc(100svh - 56px)}
 #top>div{width:min(500px,48%)}
 #top p{margin:18px 0 24px;font-size:19px;max-width:40ch;font-weight:500}
+#bubble{position:sticky;top:56px;height:calc(100svh - 56px);margin-top:calc(56px - 100svh);pointer-events:none}
+#say{pointer-events:auto;position:absolute;left:0;top:0;width:190px;padding:14px 18px;border-radius:20px;background:var(--panel);box-shadow:0 12px 28px #16213d40;font-size:17px;font-weight:600;line-height:1.35;text-decoration:none;transform-origin:0 50%;transition:opacity .25s,scale .25s,visibility .25s}
+#say::before{content:"";position:absolute;left:-7px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:0 0 0 4px;background:inherit;transform:rotate(45deg)}
+#say.above{transform-origin:50% 100%}#say.above::before{left:50%;top:auto;bottom:-7px;margin:0 0 0 -9px;border-radius:0 0 4px}
+#say b{display:block;margin-top:4px;color:var(--red)}#say:hover b{text-decoration:underline;text-underline-offset:3px}
+#say i{display:none;height:4px;margin-top:9px;border-radius:2px;background:linear-gradient(var(--red),var(--red)) 0/calc(var(--t,0)*100%) 100% no-repeat,var(--line)}#say.wait i{display:block}
+#say.off{opacity:0;scale:.85;visibility:hidden}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .btn{font:700 16px/1 Figtree,system-ui,sans-serif;min-height:46px;padding:0 20px;border-radius:23px;border:2px solid var(--ink);background:none;color:var(--ink);display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
 .fill{background:var(--ink);color:light-dark(#fff,#1a1433)}
 .card{width:min(470px,46%);background:var(--panel);border-radius:20px;padding:26px 28px;box-shadow:0 18px 40px #16213d33}
-.logo{width:auto;border-radius:8px}.card{position:relative}.card .logo{position:absolute;top:24px;right:28px;height:52px}.card .round,.job .round{border-radius:50%;box-shadow:0 0 0 1px var(--line)}.job .logo{height:28px;margin-left:12px;vertical-align:-6px}
+.logo{width:auto;border-radius:8px}.card .logo{float:right;height:52px;margin:-2px 0 4px 10px}.card .round,.job .round{border-radius:50%;box-shadow:0 0 0 1px var(--line)}.job .logo{height:28px;margin-left:12px;vertical-align:-6px}
 .card .when{color:var(--red);font-weight:700}
 .card h2{font-size:32px;margin:4px 0 2px}.card .role{color:var(--soft);font-weight:500}
 .card ul{padding-left:18px;margin-top:14px;display:grid;gap:8px;font-size:16px;line-height:1.45}
@@ -114,13 +121,16 @@ footer .row{margin-top:26px}footer .btn{border-color:#fff;color:#fff}footer .fil
 @media(max-width:900px){.feat,.two,#talk .in{grid-template-columns:minmax(0,1fr)}#talk .btn{justify-self:start}}
 @media(max-width:680px){
 #top{align-items:flex-start;padding-top:22px}#top>div{width:100%}#top p{font-size:17px;margin:12px 0 16px}h1{font-size:min(38px,9.2vw)}
-.step:not(#top){align-items:flex-end;padding-bottom:16px}.card{width:100%;padding:18px 20px}.card h2{font-size:26px}.card .logo{height:34px;top:18px;right:18px}.card ul{font-size:15px;gap:5px;margin-top:10px}
+.step:not(#top){align-items:flex-end;padding-bottom:16px}.card{width:100%;padding:18px 20px}.card h2{font-size:26px}.card ul{font-size:15px;gap:5px;margin-top:10px}
 .nums{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.85fr);gap:14px}.nums b{font-size:23px}
 #line{transition:opacity .25s,visibility .25s}#line.start{opacity:0;visibility:hidden}
 #line::before{content:"";position:absolute;inset:8px 16px auto;height:78px;border-radius:18px;background:var(--panel)}
 #line nav{left:46px;right:46px;top:32px;bottom:auto}#line img{width:36px;height:36px;top:-16px;margin-left:-18px}
 #line span{display:none;top:40px;left:22px;transform:translateX(calc(var(--i)/-6*100%))}#line .now span{display:flex;gap:7px}
 .more{grid-template-columns:minmax(0,1fr)}dl div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.card .logo{height:34px;margin-top:0}}
+@media(max-width:680px){#say.wait{padding-block:8px}#say.wait b{margin-top:0}#say.wait i{margin-top:6px}#say{width:136px;padding:10px 13px;font-size:14px;border-radius:16px}}
+@media(max-width:680px) and (max-height:640px){#say.wait b{display:none}}
 @media(max-width:680px) and (max-height:770px){h1{font-size:29px}#top{padding-top:10px}#top p{font-size:15px;line-height:1.4;margin:8px 0 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .fun{margin:44px 0 18px}
@@ -129,6 +139,7 @@ footer .row{margin-top:26px}footer .btn{border-color:#fff;color:#fff}footer .fil
 <main>
 <div id="walk">
 <div id="stage" role="img" aria-label="3D character of Dishu in an open taupe jacket, walking past a landmark for each job"></div>
+<div id="bubble"><a id="say" href="#career" hidden><span>Hi! Let me walk you through my career.</span> <b>Let’s go</b><i></i></a></div>
 <div id="line" hidden><nav aria-label="Career timeline"><a href="#top" style="--i:0"><span><b>Today</b> <i>Start</i></span></a><a href="#career" style="--i:1"><span><b>Deutsche Bank</b> <i>2023 – now</i></span></a><a href="#ordinny" style="--i:2"><span><b>Ordinny</b> <i>2026 – now</i></span></a><a href="#storm" style="--i:3"><span><b>Storm Reply</b> <i>2022 – 2023</i></span></a><a href="#daino" style="--i:4"><span><b>Daino</b> <i>2021 – 2022</i></span></a><a href="#umyno" style="--i:5"><span><b>Umyno</b> <i>2021 – 2022</i></span></a><a href="#etas" style="--i:6"><span><b>ETAS (Bosch)</b> <i>2020 – 2021</i></span></a><img src="dishu.jpg?v=9c3167b0" width="44" height="44" alt=""></nav></div>
 <div id="steps">
 <section class="step" id="top"><div>
@@ -192,7 +203,7 @@ footer .row{margin-top:26px}footer .btn{border-color:#fff;color:#fff}footer .fil
 <footer class="band" id="contact"><div class="in"><img src="dishu.jpg?v=9c3167b0" width="132" height="132" alt="Dishu Bagga smiling"><div><h2>Let’s talk</h2><p>Berlin, Germany. Call or message me on +49 176 23835765, or write to dishubagga9111@gmail.com.</p><div class="row"><a class="btn wa" href="https://wa.me/4917623835765"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3-.4-4.300-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.200-.3.200-.5.1-1.500-.7-2.500-1.300-3.400-3-.300-.4.2-.4.700-1.300.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.8.900-1 1.900-.7 3 .5 1.600 1.600 3 3.100 4.200 2 1.500 3.500 1.700 4.700 1.500.7-.1 1.500-.6 1.700-1.200.2-.6.2-1.100.1-1.200l-.5-.2Z"/></svg>WhatsApp</a><a class="btn fill" href="tel:+4917623835765">Call me</a><a class="btn" href="mailto:dishubagga9111@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/dishu-bagga-632236163/">LinkedIn</a><a class="btn" href="https://github.com/dishubagga">GitHub</a><a class="btn" href="Dishu_Bagga_CV.pdf" download>Download CV</a></div></div></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="face.js?v=9c3167b0"></script>
-<script src="scene.js?v=9c3167b0"></script>
+<script src="scene.js?v=fd73a407"></script>
 <script>
 {
   const burger = document.getElementById('burger'), menu = document.getElementById('menu');
