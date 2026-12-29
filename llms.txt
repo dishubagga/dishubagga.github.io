@@ -1,0 +1,32 @@
+# Dishu Bagga
+
+> Dishu Bagga is a full-stack software engineer in Berlin, working at Deutsche Bank with Java, Spring Boot and Angular. Creator of Ordinny and speaker on AI coding.
+
+Dishu Bagga lives in Berlin, Germany, and has more than five years of experience in banking, cloud consulting and SaaS.
+
+## Career
+
+- Deutsche Bank, Berlin (July 2023 – now): Software Engineer. Builds THKS (TreuhandkontenService), a platform where insolvency administrators, fiduciaries and legal entities open accounts digitally. Java, Spring Boot, Angular, Google Cloud. AI Engineering Advocate and AI Guild speaker.
+- Ordinny (August 2026 – now): creator, as a side project. Online ordering for restaurants with 0% commission per order. React, Spring Boot, Cloud Run, Firebase, Stripe, Cloudflare.
+- Storm Reply, Frankfurt (May 2022 – May 2023): Software Developer. Amazon Connect, React, Terraform, AWS Well-Architected Reviews.
+- Daino, Chemnitz (October 2021 – March 2022): Co-founder of a student startup for research data management. Python, NLP.
+- Umyno Solutions, Frankfurt (April 2021 – May 2022): Software Developer. Angular, Python Flask, GitHub Actions.
+- ETAS (Bosch), Stuttgart (October 2020 – March 2021): Software Developer Intern. Sensor data dashboard, REST APIs, WebSockets.
+
+## Talk
+
+- [Technical debt when vibe coding](https://www.wearedevelopers.com/videos/1942/technical-debt-when-vibe-coding): WeAreDevelopers World Congress 2026 Europe, virtual stage.
+
+## Education and certifications
+
+- Master's in Web Engineering, Technische Universität Chemnitz. Thesis: Impact of Code Identifier Language on Program Comprehension (2023).
+- Bachelor's in Computer Science Engineering, Chitkara University.
+- Google Cloud Engineer Associate (2025), HashiCorp Terraform Associate (2022), AWS Solutions Architect Associate (2022), AWS Cloud Practitioner (2022).
+
+## Links
+
+- [Portfolio](https://dishubagga.github.io/)
+- [CV (PDF)](https://dishubagga.github.io/Dishu_Bagga_CV.pdf)
+- [LinkedIn](https://www.linkedin.com/in/dishu-bagga-632236163/)
+- [GitHub](https://github.com/dishubagga)
+- [Ordinny](https://ordinny.com)
