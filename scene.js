@@ -197,6 +197,82 @@ let campus;
   const tb = group(-2.9, 0, 2, g); cyl(.5, .5, .06, WHITE, 0, .8, 0, tb); cyl(.05, .05, .8, 0x24335c, 0, 0, 0, tb, 10); cyl(.26, .26, .05, 0xf2b84b, 0, .86, 0, tb); cyl(.21, .21, .03, 0xe8402a, 0, .9, 0, tb);
 }
 
+/* One funny moment per job. Props pop up when he stops there and vanish when he walks on; `play` moves them, `act` poses him. */
+const props = [], gags = {}; let gag = 0, gt = 0;
+/* phone: [x, scale] for narrow screens, where there is little room beside him. On tablets the card covers his right side, so props mirror to his left */
+const prop = (stop, x, y, z, p, phone) => { const g = group(x, y, z, p); g.scale.setScalar(.001); g.visible = false; props.push({ stop, g, s: 0, x, phone }); return g; };
+const sign = (text, w, h, x, y, z, p, bg = '#24335c', size = 64) => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const q = c.getContext('2d');
+  q.fillStyle = bg; q.fillRect(0, 0, c.width, c.height); q.fillStyle = '#fff'; q.font = `800 ${size}px Figtree,system-ui,sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle';
+  const rows = text.split('\n'); rows.forEach((r, i) => q.fillText(r, 256, c.height / 2 + (i - (rows.length - 1) / 2) * size * 1.15));
+  const m = new T.CanvasTexture(c); m.colorSpace = T.SRGBColorSpace; return add(new T.BoxGeometry(w, h, .04), new T.MeshStandardMaterial({ map: m }), x, y, z, p);
+};
+const GOLD = mat(0xf2b84b, { metalness: .45, roughness: .35 });
+{ // Berlin: a bot fires off flat applications until one of them lands the key
+  const X = GAP, flat = prop(1, X - 2.1, 0, -.9, scene, [X - 1.4, .62]); box(1.3, 1.9, .9, 0xd98a5c, 0, 0, 0, flat); box(1.42, .12, 1.02, 0x24335c, 0, 1.9, 0, flat); windows(1.2, 1, .9, 3, 2, flat, .75); box(.3, .55, .06, 0x24335c, .3, 0, .45, flat); sign('FLAT\nTO RENT', .78, .42, -.15, 2.3, .1, flat, '#d2331d', 104);
+  const move = prop(1, X - 1.05, 0, .35, scene, [X - .9, .72]); box(.55, .4, .42, 0xc99a6b, 0, 0, 0, move); box(.4, .32, .36, 0xd8ad80, .03, .4, 0, move).rotation.y = .3; sign('CHEMNITZ\n→ BERLIN', .5, .24, 0, .2, .215, move, '#a8763f', 88);
+  const lap = prop(1, 0, 1.36, .5, me); box(.56, .03, .36, 0xb9bcc4, 0, 0, 0, lap); const lid = box(.56, .37, .025, 0xb9bcc4, 0, .01, .19, lap); lid.rotation.x = .3; ball(.035, 0xe8402a, 0, .22, .245, lap).scale.z = .3;
+  const key = prop(1, 0, -.5, .03, eR), ring = add(new T.TorusGeometry(.085, .026, 10, 28), GOLD, 0, -.2, 0, key); ring.castShadow = false; cyl(.022, .022, .24, GOLD, 0, -.13, 0, key, 10); box(.08, .035, .03, GOLD, .045, .05, 0, key); box(.06, .035, .03, GOLD, .035, -.02, 0, key);
+  const mail = Array.from({ length: 6 }, () => { const g = prop(1, 0, 0, 0); box(.3, .2, .02, WHITE, 0, -.1, 0, g); const v = new T.Shape(); v.moveTo(-.15, .1); v.lineTo(.15, .1); v.lineTo(0, -.02); add(new T.ExtrudeGeometry(v, { depth: .03, bevelEnabled: false }), 0xf0b49a, 0, 0, -.015, g); ball(.024, 0xe8402a, 0, -.01, .012, g); return g; });
+  const LOOP = 8, WIN_AT = 5; gags[1] = {
+    play: a => {
+      const k = a % LOOP, won = k > WIN_AT; key.visible = won;
+      mail.forEach((g, i) => { const q = (k - i * .7) / 1.2; g.visible = q > 0 && q < 1; g.position.set(mix(X - .1, flat.position.x + .3, q), mix(1.6, 1, q) + Math.sin(q * Math.PI) * 1.1, mix(.7, -.3, q)); g.rotation.z = q * 5; });
+    },
+    act: (q, a) => {
+      const k = a % LOOP; Object.assign(q, { sL: -.55, zL: .12, eL: -1.05 + Math.sin(a * 23) * .1, wL: -.3, sR: -.55, zR: -.12, eR: -1.05 + Math.cos(a * 27) * .1, wR: .3, hx: .16, nod: Math.sin(a * 9) * .02 });
+      if (k > WIN_AT) Object.assign(q, { sR: 0, zR: -2.75, eR: 0, wR: 0, hx: -.06, sway: .05, roll: .1, y: Math.abs(Math.sin((k - WIN_AT) * 6)) * .16 });
+      return k > WIN_AT ? { grin: 1, gx: -6, gy: -5 } : { grin: 0, gx: Math.sin(a * 8) * 4, gy: 6 };
+    } };
+}
+{ // Two AWS badges in the air, and the coffee it took
+  const coin = src => { const g = prop(2, 0, 0, 0, me), m = new T.TextureLoader().load(src, () => kick()); m.colorSpace = T.SRGBColorSpace; m.anisotropy = 8; const b = add(new T.PlaneGeometry(.62, .62), new T.MeshBasicMaterial({ map: m, transparent: true, alphaTest: .1, side: T.DoubleSide }), 0, 0, 0, g); b.castShadow = false; return g; };
+  const badges = [coin('badge-ccp.png'), coin('badge-saa.png')], TOSS = 1.5;
+  const cups = [0, 1, 2, 3, 4, 5, 6].map(i => { const g = prop(2, GAP * 2 - 1.15 + Math.sin(i * 2.1) * .035, i * .2, .3, scene, [GAP * 2 - 1.15 + Math.sin(i * 2.1) * .035, 1]); cyl(.12, .09, .22, WHITE, 0, 0, 0, g); cyl(.118, .1, .1, 0xb9674a, 0, .06, 0, g); cyl(.127, .127, .03, 0x3a2a22, 0, .21, 0, g); return g; });
+  gags[2] = {
+    play: a => {
+      badges.forEach((g, i) => { const k = (a / TOSS + i / 2) % 1, up = k < .7, q = up ? k / .7 : (k - .7) / .3, dir = up ? 1 : -1; g.position.set(dir * mix(-.62, .62, q), up ? 1.45 + Math.sin(q * Math.PI) * 1.75 : 1.45 - Math.sin(q * Math.PI) * .12, .62); g.rotation.z = Math.sin(a * 3 + i) * .25; });
+      cups.forEach((g, i) => { g.visible = still || a > i * .9; g.rotation.z = Math.sin(a * 2.2) * .012 * i; });
+    },
+    act: (q, a) => {
+      const w = a / TOSS * Math.PI * 4; Object.assign(q, { sL: -.35 + Math.sin(w) * .16, zL: .42, eL: -1.1, wL: 0, sR: -.35 - Math.sin(w) * .16, zR: -.42, eR: -1.1, wR: 0, hx: -.12, roll: Math.sin(w / 2) * .08, y: Math.abs(Math.sin(w / 2)) * .02 });
+      return { grin: .5, gx: Math.sin(w / 2) * 9, gy: -6 };
+    } };
+}
+{ // One-man army: helmet on, salute, march, deploy
+  const OLIVE = 0x5d6b3a, hat = prop(3, 0, .23, -.012, skull), dome = add(new T.SphereGeometry(1, 36, 18, 0, 7, 0, Math.PI / 2), OLIVE, 0, 0, 0, hat); dome.scale.set(.335, .345, .375); const rim = add(new T.TorusGeometry(1, .06, 10, 48), 0x4c5830, 0, 0, 0, hat); rim.rotation.x = Math.PI / 2; rim.scale.set(.345, .385, .4); sign('</>', .2, .12, 0, .15, .36, hat, '#4c5830', 190).rotation.x = -.35;
+  const pad = prop(3, GAP * 3 - 1.7, 0, .1, scene, [GAP * 3 - 1.2, .66]); cyl(.5, .56, .1, 0x2b3f6b, 0, 0, 0, pad, 32); sign('DEPLOY', .72, .2, 0, .13, .56, pad, '#d2331d', 100);
+  const ship = prop(3, GAP * 3 - 1.7, .1, .1, scene, [GAP * 3 - 1.2, .66]); cyl(.17, .2, .7, WHITE, 0, .16, 0, ship); add(new T.ConeGeometry(.17, .32, 24), 0xe8402a, 0, 1.02, 0, ship); ball(.075, 0x3e7cb1, 0, .62, .15, ship); for (let i = 0; i < 3; i++) { const f = group(0, 0, 0, ship); f.rotation.y = i * 2.09 + .5; box(.18, .28, .03, 0xe8402a, .24, .08, 0, f); }
+  const fire = add(new T.ConeGeometry(.13, .5, 16), new T.MeshBasicMaterial({ color: 0xffa63d }), 0, -.1, 0, ship); fire.rotation.x = Math.PI; fire.castShadow = false;
+  gags[3] = {
+    play: a => { const k = still ? 0 : a % 4.5, up = Math.max(0, k - 1.8); ship.position.y = .1 + up * up * 1.6; ship.position.x = pad.position.x + (k > 1 && !up ? Math.sin(a * 60) * .012 : 0); ship.visible = up < 2.2; fire.visible = k > 1; fire.scale.y = .8 + Math.sin(a * 40) * .25; },
+    act: (q, a) => {
+      const m = still ? 0 : Math.sin(a * 5), l = Math.max(0, m), r = Math.max(0, -m);
+      Object.assign(q, { hL: -l * .85, kL: l * 1.15, hR: -r * .85, kR: r * 1.15, y: Math.abs(m) * .03, sR: -.25, zR: -2.55, eR: 0, wR: -.95, sL: m * .35, zL: .14, eL: -.1, wL: 0, nod: 0, roll: 0, hx: -.05 });
+      return { grin: 0, gx: 0, gy: 0 };
+    } };
+}
+{ // Sensor head: his hands play the live chart
+  const cap4 = prop(4, 0, .3, -.02, skull), band = add(new T.TorusGeometry(1, .07, 10, 48), 0x24335c, 0, 0, 0, cap4); band.rotation.x = Math.PI / 2; band.scale.set(.31, .345, .6); cyl(.014, .014, .4, 0x9aa3b8, 0, .2, 0, cap4, 8); ball(.06, 0xe8402a, 0, .64, 0, cap4);
+  const waves = [0, 1].map(() => { const m = new T.MeshBasicMaterial({ color: 0xe8402a, transparent: true }), r = new T.Mesh(new T.TorusGeometry(1, .03, 8, 48), m); r.position.y = .64; cap4.add(r); return r; });
+  const board = prop(4, GAP * 4 - 1.75, 1.75, .1, scene, [GAP * 4 - 1.2, .56]), c = document.createElement('canvas'), q2 = c.getContext('2d'); c.width = 384; c.height = 256; const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace;
+  box(1.74, 1.18, .05, WHITE, 0, -.59, -.03, board); add(new T.PlaneGeometry(1.62, 1.08), new T.MeshBasicMaterial({ map }), 0, 0, .01, board).castShadow = false; const post = group(0, -.55, -.04, board); cyl(.03, .03, 1.2, 0x9aa3b8, 0, -1.2, 0, post, 10); const foot = cyl(.32, .36, .05, 0x24335c, 0, -1.2, 0, post);
+  const hand = a => Math.sin(a * 2.1) * .65 + Math.sin(a * 5.3) * .35;
+  gags[4] = {
+    play: a => {
+      const drop = small || flip ? 1.75 / .56 - .55 : 1.2; post.children[0].scale.y = drop / 1.2; post.children[0].position.y = -drop / 2; foot.position.y = -drop + .025;
+      waves.forEach((r, i) => { const k = (a * .9 + i / 2) % 1; r.scale.setScalar(.08 + k * .38); r.material.opacity = 1 - k; });
+      q2.fillStyle = '#16213d'; q2.fillRect(0, 0, 384, 256); q2.fillStyle = '#fff'; q2.font = '700 24px Figtree,system-ui,sans-serif'; q2.fillText('Sensor 01', 20, 38); q2.fillStyle = Math.sin(a * 6) > 0 ? '#ff7a5c' : '#5a3440'; q2.beginPath(); q2.arc(286, 30, 8, 0, 7); q2.fill(); q2.fillStyle = '#fff'; q2.fillText('LIVE', 302, 38);
+      for (let i = 0; i < 12; i++) { const v = 22 + 20 * (1 + hand(a - (11 - i) * .22)); q2.fillStyle = '#3e5c8a'; q2.fillRect(20 + i * 29.2, 240 - v, 20, v); }
+      q2.strokeStyle = '#ff7a5c'; q2.lineWidth = 6; q2.lineJoin = 'round'; q2.beginPath(); for (let i = 0; i <= 86; i++) q2.lineTo(20 + i * 4, 112 - hand(a - (86 - i) * .035) * 44); q2.stroke(); map.needsUpdate = true;
+    },
+    act: (q, a) => {
+      const v = hand(a); Object.assign(q, { sR: -.15, zR: -1.35 - v * .5, eR: 0, wR: -.25 - v * .2, sL: -.5, zL: .3, eL: -1.2 + Math.sin(a * 7) * .12, wL: -.2, roll: v * .09, sway: v * .03 });
+      if (flip) for (const [l, r, d] of [['sL', 'sR', 1], ['zL', 'zR', -1], ['eL', 'eR', 1], ['wL', 'wR', -1]]) [q[l], q[r]] = [q[r] * d, q[l] * d];
+      return { grin: .6 + v * .3, gx: flip ? 9 : -9, gy: -v * 4 };
+    } };
+}
+
 /* Theme */
 const mq = matchMedia('(prefers-color-scheme:dark)');
 const theme = () => {
@@ -208,9 +284,9 @@ const theme = () => {
 };
 
 /* Scroll to position */
-const steps = [...document.querySelectorAll('.step')]; let mids = [], small = false;
+const steps = [...document.querySelectorAll('.step')]; let mids = [], small = false, flip = false;
 const measure = () => {
-  const w = stage.clientWidth, h = stage.clientHeight; small = w <= 680; gl.setSize(w, h, false);
+  const w = stage.clientWidth, h = stage.clientHeight; small = w <= 680; flip = !small && w < 1090; gl.setSize(w, h, false);
   cam.aspect = w / h; cam.fov = small ? 38 : 32;
   cam.setViewOffset(w, h, small ? 0 : -w * .22, 0, w, h); cam.updateProjectionMatrix();
   mids = steps.map((s, i) => { const r = s.getBoundingClientRect(); return scrollY + (small && i ? r.bottom - h / 2 : r.top + r.height / 2); }); kick();
@@ -234,19 +310,26 @@ stops.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); s
 line.hidden = false;
 
 /* Speech bubble: beside the head, or above it when the screen is too narrow, until the walk starts. It returns at each stop to say he is waiting */
-const say = document.getElementById('say'), skullBox = new T.Box3(), spot = new T.Vector3(); let headAt = null, waiting = false;
-const [sayText, sayGo] = say.children;
-const speak = (text, go, href, wait) => { waiting = wait; if (wait) say.style.setProperty('--t', 0); sayText.textContent = text; sayGo.textContent = go; say.setAttribute('href', href); say.classList.toggle('wait', wait); };
+const say = document.getElementById('say'), skullBox = new T.Box3(), spot = new T.Vector3(); let headAt = null, waiting = false, tourStop = 1;
+const sayText = say.querySelector('span'), sayGo = say.querySelector('b'); let said = '';
+const speak = (text, go, href, wait, story) => {
+  const key = text + go + wait; if (key === said) return; said = key;
+  sayText.textContent = text; sayGo.textContent = go; say.setAttribute('href', href); say.classList.toggle('wait', wait); say.classList.toggle('story', !!story);
+};
+const speakAt = (i, wait) => {
+  const next = steps[i + 1], d = steps[i].dataset, story = !small ? d.story : stage.clientHeight < 640 && d.tiny || d.short;
+  speak(story || (small ? 'Take your time' : 'Take your time, I’ll wait while you read.'), !next ? 'More projects' : next.id === 'ordinny' ? 'See my projects' : 'Next stop', next ? '#' + next.id : '#projects', wait, story);
+};
 const talk = () => {
-  const start = scrollY < 40 && x < GAP * .1, show = start || waiting; say.classList.toggle('off', !show); if (!show) return;
-  if (start && !waiting && say.classList.contains('wait')) speak('Hi! Let me walk you through my career.', 'Let’s go', '#career', false);
+  const start = scrollY < 40 && x < GAP * .1, tell = !start && gag > 0, show = start || waiting || tell; say.classList.toggle('off', !show); if (!show) return;
+  if (waiting) speakAt(tourStop, true); else if (tell) speakAt(gag, false); else speak('Hi! Let me walk you through my career.', 'Let’s go', '#career', false);
   if (!headAt) { skullBox.setFromObject(skull); headAt = { y: (skullBox.min.y + skullBox.max.y) / 2, top: skullBox.max.y, r: (skullBox.max.x - skullBox.min.x) / 2 }; }
   const w = stage.clientWidth, h = stage.clientHeight, sw = say.offsetWidth, sh = say.offsetHeight, edge = w - sw - 10;
   const at2d = (wx, wy) => { spot.set(wx, wy, 0).project(cam); return [(spot.x + 1) / 2 * w, (1 - spot.y) / 2 * h]; };
   let [left, top] = at2d(x + headAt.r, headAt.y); left += 16; top -= sh / 2;
   const above = left > edge + 14; say.classList.toggle('above', above);
-  if (above) { [left, top] = at2d(x, headAt.top); left -= sw / 2; top = Math.max(8, top - sh - 16); }
-  if (small && waiting) top = Math.max(94, top); /* clear of the timeline panel */
+  if (above) { [left, top] = at2d(x, headAt.top + (gag === 2 || gag === 4 ? .7 : 0)); left -= sw / 2; if (!small && show && !start) left = Math.max(left, w * .464 + 12); /* clear of the card, badges and antenna */ top = Math.max(8, top - sh - 16); }
+  if (small && (waiting || tell)) top = Math.max(94, top); /* clear of the timeline panel */
   say.style.left = Math.min(left, edge) + 'px'; say.style.top = top + 'px';
 };
 say.hidden = false;
@@ -257,21 +340,22 @@ const J = {}, WAVE = 2.4;
 const wave = () => { act = still ? '' : 'wave'; at = 0; kick(); };
 const pose = dt => {
   const q = { hL: 0, hR: 0, kL: 0, kR: 0, sL: 0, sR: 0, zL: .17, zR: -.17, eL: -.22, eR: -.22, wR: 0, wL: 0, y: 0, tilt: 0, sway: 0, nod: 0, roll: 0, hy: px * .5, hx: py * .22 };
-  const v = Math.min(1, Math.abs(q.v = speed) / 2.2);
+  let mood = null; const v = Math.min(1, Math.abs(q.v = speed) / 2.2);
   if (v > .04) {
     const s = Math.sin(ph), c = Math.cos(ph);
     Object.assign(q, { hL: -s * .62 * v, hR: s * .62 * v, kL: Math.max(0, c) * .95 * v, kR: Math.max(0, -c) * .95 * v, sL: s * .6 * v, sR: -s * .6 * v, eL: -.22 - .5 * v, eR: -.22 - .5 * v, y: (Math.abs(c) - .6) * .05 * v, tilt: .07 * v, nod: Math.cos(ph * 2) * .05 * v, roll: s * .05 * v, hy: 0, hx: 0 });
   } else {
     q.y = Math.sin(t * 2) * .006; if (!still) { q.nod = Math.sin(t * 1.3) * .025; q.roll = Math.sin(t * .8) * .045; }
     Object.assign(q, { sL: 0.191, zL: 0.464, eL: -0.99, wL: -0.999, sR: 0.191, zR: -0.464, eR: -0.99, wR: 0.999 });
+    if (gag && !act) mood = gags[gag].act(q, gt);
     if (act === 'wave') { q.sR = 0; q.zR = -2.35; q.eR = 0; q.wR = -.25 + Math.sin(at * 11) * .42; q.sway = .05; q.roll = .1 + Math.sin(at * 5.5) * .05; q.nod = Math.max(0, Math.sin(at * 5.5)) * .08; q.y = Math.abs(Math.sin(at * 5.5)) * .025; }
   }
   const k = first || still ? 1 : 1 - Math.exp(-dt * 16); for (const n in q) J[n] = (J[n] ?? q[n]) + (q[n] - (J[n] ?? q[n])) * k;
   hL.rotation.x = J.hL; hR.rotation.x = J.hR; kL.rotation.x = J.kL; kR.rotation.x = J.kR;
   sL.rotation.set(J.sL, 0, J.zL); sR.rotation.set(J.sR, 0, J.zR); eL.rotation.set(J.eL, 0, J.wL); eR.rotation.set(J.eR, 0, J.wR);
   hips.position.y = HIP + J.y; chest.rotation.set(J.tilt, 0, J.sway); head.rotation.set(J.hx * .6, gaze - yaw, -J.sway * .6); skull.rotation.set(J.nod, 0, J.roll);
-  const b = t % 3.7, look = v > .04 ? Math.sign(speed) * 7 : Math.max(-9, Math.min(9, px * 12));
-  smile += ((act === 'wave' ? .55 + .45 * Math.sin(at * 9) : v > .04 ? .25 : .1) - smile) * k; eyeX += (look - eyeX) * k; eyeY += (Math.max(-5, Math.min(5, py * 6)) - eyeY) * k;
+  const b = t % 3.7, look = mood ? mood.gx : v > .04 ? Math.sign(speed) * 7 : Math.max(-9, Math.min(9, px * 12));
+  smile += ((mood ? mood.grin : act === 'wave' ? .55 + .45 * Math.sin(at * 9) : v > .04 ? .25 : .1) - smile) * k; eyeX += (look - eyeX) * k; eyeY += ((mood ? mood.gy : Math.max(-5, Math.min(5, py * 6))) - eyeY) * k;
   express(!still && b < .2 ? Math.sin(b / .2 * Math.PI) : 0, still ? .1 : smile, eyeX, eyeY);
 };
 let speed = 0, gaze = 0, smile = 0, eyeX = 0, eyeY = 0;
@@ -282,7 +366,9 @@ const frame = now => {
   speed += ((still || first ? 0 : (x - old) / dt) - speed) * .3; ph += (x - old) * 2.7;
   const moving = Math.abs(speed) > .25; if (moving) { act = ''; idle = 0; } else idle += dt;
   if (act && (at += dt) > WAVE) { act = ''; idle = 0; }
-  if (!act && idle > 9 && !still) wave();
+  if (!act && !gag && idle > 9 && !still) wave();
+  const near = Math.round(x / GAP), stand = !moving && gags[near] && Math.abs(x / GAP - near) < .04 ? near : 0;
+  if (stand !== gag) { gag = stand; gt = 0; } gt = still ? 5.6 : gt + dt;
   const face = moving ? Math.sign(speed) * 1.35 : small ? 0 : -.3; yaw += (face - yaw) * (still ? 1 : 1 - Math.exp(-dt * 8));
   /* The face stays towards the visitor, so the drawn face is never seen edge-on */
   gaze += ((moving ? Math.sign(speed) * .24 : Math.max(-.24, Math.min(.24, px * .3))) - gaze) * (still ? 1 : 1 - Math.exp(-dt * 6));
@@ -292,6 +378,8 @@ const frame = now => {
   cam.position.set(x + (small ? .5 : .2) * wide, ty + .75 + wide * .5, D); cam.lookAt(x + .5 * wide, ty, 0);
   sun.position.set(x - 6, 9, 8); sun.target.position.set(x, 0, -2);
   for (const f of ticks) f(t);
+  for (const o of props) { o.s += ((o.stop === gag ? 1 : 0) - o.s) * (still ? 1 : 1 - Math.exp(-dt * 9)); const m = (small || flip) && o.phone; if (o.phone) o.g.position.x = m ? flip ? 2 * o.stop * GAP - m[0] : m[0] : o.x; o.g.scale.setScalar(Math.max(.001, o.s * (m ? m[1] : 1))); o.g.visible = o.s > .02; }
+  if (gag) gags[gag].play(gt);
   gl.render(scene, cam); talk(); first = false; if (on && !still) kick();
 };
 function kick() { if (!raf && on) raf = requestAnimationFrame(frame); }
@@ -300,7 +388,7 @@ function kick() { if (!raf && on) raf = requestAnimationFrame(frame); }
 let tour = 0, skip = false;
 const stopTour = () => { cancelAnimationFrame(tour); tour = 0; waiting = false; };
 const stopAt = i => mids[i] - 56 - stage.clientHeight / 2;
-const TRAVEL = 2600, readTime = steps.map(s => 1500 + s.textContent.trim().split(/\s+/).length * 230);
+const TRAVEL = 2600, readTime = steps.map(s => 1500 + (s.textContent.trim() + ' ' + (s.dataset.story || '')).trim().split(/\s+/).length * 230);
 const startTour = e => {
   if (still) return;
   e.preventDefault(); stopTour(); skip = false;
@@ -308,7 +396,7 @@ const startTour = e => {
   const go = now => {
     const gone = now - t0, last = i === steps.length - 1; scrollTo({ top: mix(from, stopAt(i), smooth(0, 1, gone / TRAVEL)), behavior: 'instant' });
     if (gone > TRAVEL) {
-      if (!waiting) speak(small ? 'Take your time' : 'Take your time, I’ll wait while you read.', last ? 'More projects' : steps[i + 1].id === 'ordinny' ? 'See my projects' : 'Next stop', last ? '#projects' : '#' + steps[i + 1].id, true);
+      waiting = true; tourStop = i;
       say.style.setProperty('--t', Math.min(1, (gone - TRAVEL) / readTime[i]));
       if (skip || gone > TRAVEL + readTime[i]) { if (last) return stopTour(); waiting = skip = false; from = stopAt(i++); t0 = now; }
     }
@@ -318,9 +406,9 @@ const startTour = e => {
 };
 document.getElementById('walk-me').addEventListener('click', startTour);
 say.addEventListener('click', e => {
-  if (!waiting) return startTour(e);
+  if (!waiting && !gag) return startTour(e);
   if (say.getAttribute('href') === '#projects') return stopTour();
-  e.preventDefault(); skip = true;
+  e.preventDefault(); if (waiting) skip = true; else scrollTo({ top: stopAt(gag + 1), behavior: still ? 'instant' : 'smooth' });
 });
 for (const n of ['wheel', 'touchmove']) addEventListener(n, stopTour, { passive: true });
 for (const n of ['touchstart', 'pointerdown', 'keydown']) addEventListener(n, e => { if (n === 'keydown' ? e.key === 'Tab' || (e.key === 'Enter' && say.contains(e.target)) : say.contains(e.target)) return; stopTour(); }, { passive: true });
